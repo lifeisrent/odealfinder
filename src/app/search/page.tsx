@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
+import React from 'react';
 
 function getProductImage(product: Product) {
   const image = PlaceHolderImages.find((img) => img.id === product.image);
@@ -77,8 +78,8 @@ export default function SearchPage() {
              {sortedResults.length > 0 ? (
                  <div className="space-y-6">
                     {sortedResults.map((product, index) => (
-                        <>
-                        <div key={product.id} className="flex items-center gap-4">
+                        <React.Fragment key={product.id}>
+                        <div className="flex items-center gap-4">
                             <Image
                             src={getProductImage(product)}
                             alt={product.name}
@@ -116,7 +117,7 @@ export default function SearchPage() {
                             </div>
                         </div>
                         {index < sortedResults.length - 1 && <Separator />}
-                        </>
+                        </React.Fragment>
                     ))}
                  </div>
               ) : (
