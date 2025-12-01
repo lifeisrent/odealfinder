@@ -30,7 +30,7 @@ export default function HomePage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                     type="search"
-                    name="q"
+                    name="query"
                     defaultValue="삼겹살"
                     placeholder="상품을 검색해 최저가를 찾아보세요 (예: 삼겹살)"
                     className="w-full pl-10 h-12 text-base"
