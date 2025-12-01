@@ -35,7 +35,7 @@ export default function SearchPage() {
   }, [query]);
 
   const [sortedResults, setSortedResults] = useState<Product[]>([]);
-  const [sortType, setSortType] = useState<'default' | 'price' | 'latest'>('default');
+  const [sortType, setSortType] = useState<'price' | 'latest'>('price');
 
   useEffect(() => {
     let sorted = [...searchResults];
@@ -64,9 +64,6 @@ export default function SearchPage() {
       </header>
 
       <div className="flex justify-end items-center gap-2 mb-4">
-        <Button variant={sortType === 'default' ? 'secondary' : 'ghost'} size="sm" onClick={() => setSortType('default')}>
-          기본순
-        </Button>
         <Button variant={sortType === 'price' ? 'secondary' : 'ghost'} size="sm" onClick={() => setSortType('price')}>
           가격순
         </Button>
