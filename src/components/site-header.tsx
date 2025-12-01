@@ -1,0 +1,56 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Icons } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+
+export function SiteHeader() {
+  const pathname = usePathname();
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="container flex h-16 max-w-screen-2xl items-center">
+        <Link href="/" className="mr-6 flex items-center space-x-2">
+          <Icons.Logo className="h-6 w-6 text-primary" />
+          <span className="font-bold sm:inline-block font-headline">
+            O-Deal Finder
+          </span>
+        </Link>
+        <nav className="flex items-center gap-6 text-sm">
+          <Link
+            href="/"
+            className={cn(
+              'transition-colors hover:text-foreground/80',
+              pathname === '/' ? 'text-foreground' : 'text-foreground/60'
+            )}
+          >
+            홈
+          </Link>
+          <Link
+            href="/ai-insights"
+            className={cn(
+              'transition-colors hover:text-foreground/80',
+              pathname?.startsWith('/ai-insights')
+                ? 'text-foreground'
+                : 'text-foreground/60'
+            )}
+          >
+            AI 가격 분석
+          </Link>
+        </nav>
+        <div className="flex flex-1 items-center justify-end space-x-4">
+          <nav className="flex items-center space-x-1">
+            <Button asChild variant="outline">
+              <Link href="/admin/login">
+                <Icons.LogIn className="mr-2 h-4 w-4" />
+                사장님 로그인
+              </Link>
+            </Button>
+          </nav>
+        </div>
+      </div>
+    </header>
+  );
+}

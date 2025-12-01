@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "logo",
+      "description": "O-Deal Finder app logo",
+      "imageUrl": "https://images.unsplash.com/photo-1553531889-56cc480ac5cb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzaG9wcGluZyUyMGJhc2tldHxlbnwwfHx8fDE3NjQ2MDQxMjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "shopping basket"
+    },
+    {
+      "id": "mart-generic",
+      "description": "A generic storefront for a mart",
+      "imageUrl": "https://images.unsplash.com/photo-1578916171728-46686eac8d58?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxncm9jZXJ5JTIwc3RvcmV8ZW58MHx8fHwxNzY0NjAzMTMzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "grocery store"
+    },
+    {
+      "id": "mart-generic-2",
+      "description": "A generic storefront for a mart",
+      "imageUrl": "https://images.unsplash.com/photo-1589470288084-ecad61835772?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxsb2NhbCUyMG1hcmtldHxlbnwwfHx8fDE3NjQ1NzczMzV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "local market"
+    },
+    {
+      "id": "mart-generic-3",
+      "description": "A generic storefront for a mart",
+      "imageUrl": "https://images.unsplash.com/photo-1540340061722-9293d5163008?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c3VwZXJtYXJrZXQlMjBhaXNsZXxlbnwwfHx8fDE3NjQ2MDQxMjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "supermarket aisle"
+    },
+    {
+      "id": "product-vegetable",
+      "description": "Fresh vegetables",
+      "imageUrl": "https://images.unsplash.com/photo-1635341083777-5f93a755e916?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx2ZWdldGFibGVzJTIwcHJvZHVjZXxlbnwwfHx8fDE3NjQ2MDQxMjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vegetables produce"
+    },
+    {
+      "id": "product-meat",
+      "description": "Fresh meat",
+      "imageUrl": "https://images.unsplash.com/photo-1632154023554-c2975e9be348?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxyYXclMjBtZWF0fGVufDB8fHx8MTc2NDUyOTc3M3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "raw meat"
+    },
+    {
+      "id": "product-dairy",
+      "description": "Dairy products",
+      "imageUrl": "https://images.unsplash.com/photo-1569126230814-183b570fb63d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWlsayUyMGVnZ3N8ZW58MHx8fHwxNzY0NjA0MTI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "milk eggs"
+    },
+    {
+      "id": "map-placeholder",
+      "description": "A placeholder map image",
+      "imageUrl": "https://images.unsplash.com/photo-1717343824623-06293a62a70d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjaXR5JTIwbWFwfGVufDB8fHx8MTc2NDUxMDIyNHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "city map"
+    },
+    {
+      "id": "flyer-placeholder",
+      "description": "A placeholder grocery flyer image",
+      "imageUrl": "https://images.unsplash.com/photo-1658864679847-c96c1794ff2f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxncm9jZXJ5JTIwZmx5ZXJ8ZW58MHx8fHwxNzY0NjA0MTI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "grocery flyer"
+    }
+  ]
 }
