@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { products as allProducts } from '@/lib/data';
 import type { Product } from '@/lib/types';
@@ -35,10 +35,9 @@ export default function SearchPage() {
     )
   }, [query]);
 
-  const [sortedResults, setSortedResults] = useState<Product[]>([]);
   const [sortType, setSortType] = useState<'price' | 'latest'>('price');
 
-  useEffect(() => {
+  const sortedResults = useMemo(() => {
     let sorted = [...searchResults];
     if (sortType === 'price') {
       sorted.sort((a, b) => a.salePrice - b.salePrice);
@@ -49,7 +48,7 @@ export default function SearchPage() {
         return dateB - dateA;
       });
     }
-    setSortedResults(sorted);
+    return sorted;
   }, [searchResults, sortType]);
 
 
