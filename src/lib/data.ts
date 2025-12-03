@@ -1,13 +1,13 @@
 import type { Mart, Product, DiscountEvent, Comment } from './types';
 
 export const products: Product[] = [
-  { id: 'p1', name: '삼겹살 600g', originalPrice: 18000, salePrice: 12000, category: '육류', martId: 'm1', martName: '오산축산물도매센터', stock: 50, image: 'product-meat', startDate: '2024-11-20', endDate: '2024-11-27' },
-  { id: 'p2', name: '신선 계란 30구', originalPrice: 9000, salePrice: 6500, category: '유제품', martId: 'm1', martName: '오산축산물도매센터', stock: 100, image: 'product-dairy', startDate: '2024-11-20', endDate: '2024-11-27' },
-  { id: 'p3', name: '유기농 상추 1봉', originalPrice: 3000, salePrice: 1500, category: '채소', martId: 'm2', martName: '싱싱야채청과', stock: 80, image: 'product-vegetable', startDate: '2024-11-22', endDate: '2024-11-25' },
-  { id: 'p4', name: '한우 등심 300g', originalPrice: 25000, salePrice: 20000, category: '육류', martId: 'm2', martName: '싱싱야채청과', stock: 30, image: 'product-meat', startDate: '2024-11-22', endDate: '2024-11-25' },
+  { id: 'p1', name: '삼겹살 600g', originalPrice: 18000, salePrice: 12000, category: '육류', martId: 'm1', martName: '오산축산물도매센터', stock: 50, image: 'product-meat', startDate: '2025-11-20', endDate: '2025-11-27' },
+  { id: 'p2', name: '신선 계란 30구', originalPrice: 9000, salePrice: 6500, category: '유제품', martId: 'm1', martName: '오산축산물도매센터', stock: 100, image: 'product-dairy', startDate: '2025-11-20', endDate: '2025-11-27' },
+  { id: 'p3', name: '유기농 상추 1봉', originalPrice: 3000, salePrice: 1500, category: '채소', martId: 'm2', martName: '싱싱야채청과', stock: 80, image: 'product-vegetable', startDate: '2025-11-22', endDate: '2025-11-25' },
+  { id: 'p4', name: '한우 등심 300g', originalPrice: 25000, salePrice: 20000, category: '육류', martId: 'm2', martName: '싱싱야채청과', stock: 30, image: 'product-meat', startDate: '2025-11-22', endDate: '2025-11-25' },
   { id: 'p5', name: '서울우유 1L', originalPrice: 2800, salePrice: 2500, category: '유제품', martId: 'm3', martName: '세계로마트 오산점', stock: 200, image: 'product-dairy' },
-  { id: 'p6', name: '농심 신라면 5입', originalPrice: 4500, salePrice: 3800, category: '과자', martId: 'm3', martName: '세계로마트 오산점', stock: 150, image: 'product-snacks', startDate: '2024-11-21', endDate: '2024-11-28' },
-  { id: 'p7', name: '삼겹살 600g', originalPrice: 17500, salePrice: 13500, category: '육류', martId: 'm3', martName: '세계로마트 오산점', stock: 60, image: 'product-meat', startDate: '2024-11-21', endDate: '2024-11-28' },
+  { id: 'p6', name: '농심 신라면 5입', originalPrice: 4500, salePrice: 3800, category: '과자', martId: 'm3', martName: '세계로마트 오산점', stock: 150, image: 'product-snacks', startDate: '2025-11-21', endDate: '2025-11-28' },
+  { id: 'p7', name: '삼겹살 600g', originalPrice: 17500, salePrice: 13500, category: '육류', martId: 'm3', martName: '세계로마트 오산점', stock: 60, image: 'product-meat', startDate: '2025-11-21', endDate: '2025-11-28' },
 ];
 
 export const marts: Mart[] = [
@@ -21,8 +21,8 @@ export const marts: Mart[] = [
     deals: 2,
     products: products.filter(p => p.martId === 'm1'),
     events: [
-      { date: '2024-11-20', title: '주간 할인 시작' },
-      { date: '2024-11-27', title: '주간 할인 종료' },
+      { date: '2025-11-20', title: '주간 할인 시작' },
+      { date: '2025-11-27', title: '주간 할인 종료' },
     ],
     image: 'mart-generic',
   },
@@ -36,8 +36,8 @@ export const marts: Mart[] = [
     deals: 2,
     products: products.filter(p => p.martId === 'm2'),
     events: [
-        { date: '2024-11-22', title: '깜짝 세일' },
-        { date: '2024-11-25', title: '세일 종료' },
+        { date: '2025-11-22', title: '깜짝 세일' },
+        { date: '2025-11-25', title: '세일 종료' },
     ],
     image: 'mart-generic-2',
   },
@@ -51,8 +51,8 @@ export const marts: Mart[] = [
     deals: 3,
     products: products.filter(p => p.martId === 'm3'),
     events: [
-        { date: '2024-11-21', title: '라면 특가' },
-        { date: '2024-11-28', title: '라면 특가 종료' },
+        { date: '2025-11-21', title: '라면 특가' },
+        { date: '2025-11-28', title: '라면 특가 종료' },
     ],
     image: 'mart-generic-3',
   },
