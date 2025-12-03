@@ -38,14 +38,16 @@ function DayContentWithCount({ date, products }: { date: Date; products: Product
     const day = date.getDate();
     const count = products.filter(p => {
         if (!p.startDate || !p.endDate) return false;
-        return isWithinInterval(date, { start: startOfDay(parseISO(p.startDate)), end: endOfDay(parseISO(p.endDate)) });
+        const start = startOfDay(parseISO(p.startDate));
+        const end = endOfDay(parseISO(p.endDate));
+        return isWithinInterval(date, { start, end });
     }).length;
 
     return (
         <div className="relative w-full h-full flex flex-col items-center justify-center">
             <span>{day}</span>
             {count > 0 && (
-                 <span className="absolute bottom-1 text-xs text-primary font-bold">{count}건</span>
+                 <span className="absolute bottom-1 text-xs text-primary font-bold">● {count}</span>
             )}
         </div>
     );
