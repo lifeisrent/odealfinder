@@ -1,3 +1,5 @@
+'use client';
+
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { marts, products as allProducts, comments } from '@/lib/data';
@@ -19,6 +21,8 @@ import { Icons } from '@/components/icons';
 import { AiChatForm } from '@/components/ai-chat-form';
 import type { Product } from '@/lib/types';
 import Link from 'next/link';
+import { useState, useMemo } from 'react';
+import { format } from 'date-fns';
 
 function getProductImage(product: Product) {
   const image = PlaceHolderImages.find((img) => img.id === product.image);
@@ -26,21 +30,60 @@ function getProductImage(product: Product) {
 }
 
 function getProductImageHint(product: Product) {
-    const image = PlaceHolderImages.find((img) => img.id === product.image);
-    return image ? image.imageHint : "product";
+  const image = PlaceHolderImages.find((img) => img.id === product.image);
+  return image ? image.imageHint : 'product';
 }
 
+function DayContentWithCount({ date, products }: { date: Date; products: Product[] }) {
+    const day = date.getDate();
+    const dateString = format(date, 'yyyy-MM-dd');
+    const productsForDay = products.filter(p => p.startDate && p.endDate && dateString >= p.startDate && dateString <= p.endDate);
+    const count = productsForDay.length;
+
+    return (
+        <div className="relative w-full h-full flex flex-col items-center justify-center">
+            <span>{day}</span>
+            {count > 0 && (
+                 <span className="absolute bottom-1 text-xs text-primary font-bold">{count}건</span>
+            )}
+        </div>
+    );
+}
+
+
 export default function MartPage({ params }: { params: { id: string } }) {
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+
   const mart = marts.find((m) => m.id === params.id);
   const martProducts = allProducts.filter((p) => p.martId === params.id);
   const martComments = comments.filter((c) => c.martId === params.id);
-  
+
   if (!mart) {
     notFound();
   }
 
+  const productsOnSelectedDate = useMemo(() => {
+    if (!selectedDate) return [];
+    const dateString = format(selectedDate, 'yyyy-MM-dd');
+    return martProducts.filter(p => p.startDate && p.endDate && dateString >= p.startDate && dateString <= p.endDate);
+  }, [selectedDate, martProducts]);
+
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map-placeholder');
-  const eventDates = mart.events.map(event => new Date(event.date));
+  
+  const eventDates = useMemo(() => {
+      const dates = new Set<string>();
+      martProducts.forEach(p => {
+          if (p.startDate && p.endDate) {
+              let currentDate = new Date(p.startDate);
+              const endDate = new Date(p.endDate);
+              while(currentDate <= endDate) {
+                  dates.add(format(currentDate, 'yyyy-MM-dd'));
+                  currentDate.setDate(currentDate.getDate() + 1);
+              }
+          }
+      });
+      return Array.from(dates).map(d => new Date(d));
+  }, [martProducts]);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -150,27 +193,70 @@ export default function MartPage({ params }: { params: { id: string } }) {
                   <CardTitle>할인 행사 캘린더</CardTitle>
                 </CardHeader>
                 <CardContent className="flex justify-center">
-                  <Calendar
-                    mode="multiple"
-                    selected={eventDates}
-                    className="rounded-md border"
-                    disabled={{ before: new Date() }}
-                    modifiers={{
-                        event: eventDates
-                    }}
-                    modifiersClassNames={{
-                        event: "bg-primary text-primary-foreground",
-                    }}
-                  />
+                   <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={setSelectedDate}
+                        className="rounded-md border p-4 w-full"
+                        classNames={{
+                            day_cell: "h-12 w-16 text-sm",
+                        }}
+                        disabled={{ before: new Date() }}
+                        modifiers={{
+                            event: eventDates
+                        }}
+                        modifiersClassNames={{
+                            event: "font-bold",
+                        }}
+                        components={{
+                            DayContent: (props) => <DayContentWithCount {...props} products={martProducts} />
+                        }}
+                    />
                 </CardContent>
               </Card>
-               <div className="mt-4 space-y-2 text-sm">
-                {mart.events.map(event => (
-                    <div key={event.date} className="flex items-center gap-2">
-                        <span className="font-semibold p-1 bg-primary text-primary-foreground rounded-md text-xs">{new Date(event.date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}</span>
-                        <span>{event.title}</span>
-                    </div>
-                ))}
+               <div className="mt-4">
+                {selectedDate && productsOnSelectedDate.length > 0 ? (
+                    <Card>
+                        <CardHeader>
+                             <CardTitle>{format(selectedDate, 'M월 d일')} 할인 상품</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                           {productsOnSelectedDate.map((product) => (
+                              <div key={product.id} className="flex items-center gap-4">
+                                <Image
+                                  src={getProductImage(product)}
+                                  alt={product.name}
+                                  width={60}
+                                  height={60}
+                                  className="rounded-md object-cover"
+                                  data-ai-hint={getProductImageHint(product)}
+                                />
+                                <div className="flex-grow">
+                                  <h4 className="font-semibold">{product.name}</h4>
+                                  <div className="flex items-baseline gap-2">
+                                    <span className="text-lg font-bold text-primary">
+                                      {product.salePrice.toLocaleString()}원
+                                    </span>
+                                    <span className="text-sm text-muted-foreground line-through">
+                                      {product.originalPrice.toLocaleString()}원
+                                    </span>
+                                  </div>
+                                </div>
+                                <Badge variant="destructive">
+                                  {Math.round(
+                                    ((product.originalPrice - product.salePrice) /
+                                      product.originalPrice) *
+                                      100
+                                  )}
+                                  %
+                                </Badge>
+                              </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                ) : selectedDate ? (
+                     <p className="text-center text-muted-foreground mt-4">{format(selectedDate, 'M월 d일')}에는 할인 상품이 없습니다.</p>
+                ) : null }
               </div>
             </TabsContent>
             
