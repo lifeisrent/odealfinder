@@ -9,11 +9,12 @@ export type Mart = {
   products: Product[];
   events: DiscountEvent[];
   image: string;
+  isFavorite?: boolean;
 };
 
 export type Product = {
   id: string;
-  name: string;
+  name:string;
   originalPrice: number;
   salePrice: number;
   category: '채소' | '육류' | '유제품' | '과자';

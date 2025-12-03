@@ -21,6 +21,7 @@ import {
   Tag,
   PenSquare,
   Trash2,
+  Star,
 } from 'lucide-react';
 
 export const Icons = {
@@ -45,4 +46,5 @@ export const Icons = {
   Tag: (props: LucideProps) => <Tag {...props} />,
   Edit: (props: LucideProps) => <PenSquare {...props} />,
   Delete: (props: LucideProps) => <Trash2 {...props} />,
+  Star: (props: LucideProps) => <Star {...props} />,
 };
