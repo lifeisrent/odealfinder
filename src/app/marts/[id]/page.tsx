@@ -210,7 +210,6 @@ export default function MartPage({ params }: { params: { id: string } }) {
                         classNames={{
                             day_cell: "h-12 w-16 text-sm",
                         }}
-                        disabled={{ before: new Date(new Date().setDate(new Date().getDate() - 1)) }}
                         modifiers={{
                             event: eventDates
                         }}
