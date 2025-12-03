@@ -22,7 +22,7 @@ import { AiChatForm } from '@/components/ai-chat-form';
 import type { Product } from '@/lib/types';
 import Link from 'next/link';
 import { useState, useMemo } from 'react';
-import { format } from 'date-fns';
+import { format, parseISO, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 
 function getProductImage(product: Product) {
   const image = PlaceHolderImages.find((img) => img.id === product.image);
@@ -36,9 +36,10 @@ function getProductImageHint(product: Product) {
 
 function DayContentWithCount({ date, products }: { date: Date; products: Product[] }) {
     const day = date.getDate();
-    const dateString = format(date, 'yyyy-MM-dd');
-    const productsForDay = products.filter(p => p.startDate && p.endDate && dateString >= p.startDate && dateString <= p.endDate);
-    const count = productsForDay.length;
+    const count = products.filter(p => {
+        if (!p.startDate || !p.endDate) return false;
+        return isWithinInterval(date, { start: startOfDay(parseISO(p.startDate)), end: endOfDay(parseISO(p.endDate)) });
+    }).length;
 
     return (
         <div className="relative w-full h-full flex flex-col items-center justify-center">
@@ -64,34 +65,27 @@ export default function MartPage({ params }: { params: { id: string } }) {
 
   const productsOnSelectedDate = useMemo(() => {
     if (!selectedDate) return [];
-    const dateString = format(selectedDate, 'yyyy-MM-dd');
     return martProducts.filter(p => {
         if (!p.startDate || !p.endDate) return false;
-        const startDate = new Date(p.startDate);
-        startDate.setUTCHours(0,0,0,0);
-        const endDate = new Date(p.endDate);
-        endDate.setUTCHours(0,0,0,0);
-        const selDate = new Date(dateString);
-        selDate.setUTCHours(0,0,0,0);
-        return selDate >= startDate && selDate <= endDate;
+        return isWithinInterval(selectedDate, { start: startOfDay(parseISO(p.startDate)), end: endOfDay(parseISO(p.endDate)) });
     });
   }, [selectedDate, martProducts]);
 
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map-placeholder');
   
   const eventDates = useMemo(() => {
-      const dates = new Set<Date>();
-      martProducts.forEach(p => {
-          if (p.startDate && p.endDate) {
-              let currentDate = new Date(p.startDate);
-              const stopDate = new Date(p.endDate);
-              while(currentDate <= stopDate) {
-                  dates.add(new Date(currentDate));
-                  currentDate.setDate(currentDate.getDate() + 1);
-              }
-          }
-      });
-      return Array.from(dates);
+    const dates: Date[] = [];
+    martProducts.forEach(p => {
+        if (p.startDate && p.endDate) {
+            let currentDate = startOfDay(parseISO(p.startDate));
+            const stopDate = startOfDay(parseISO(p.endDate));
+            while(currentDate <= stopDate) {
+                dates.push(new Date(currentDate));
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+        }
+    });
+    return dates;
   }, [martProducts]);
 
   return (
@@ -214,7 +208,7 @@ export default function MartPage({ params }: { params: { id: string } }) {
                             event: eventDates
                         }}
                         modifiersClassNames={{
-                            event: "font-bold",
+                            event: "font-bold bg-primary/10",
                         }}
                         components={{
                             DayContent: (props) => <DayContentWithCount {...props} products={martProducts} />
