@@ -65,24 +65,33 @@ export default function MartPage({ params }: { params: { id: string } }) {
   const productsOnSelectedDate = useMemo(() => {
     if (!selectedDate) return [];
     const dateString = format(selectedDate, 'yyyy-MM-dd');
-    return martProducts.filter(p => p.startDate && p.endDate && dateString >= p.startDate && dateString <= p.endDate);
+    return martProducts.filter(p => {
+        if (!p.startDate || !p.endDate) return false;
+        const startDate = new Date(p.startDate);
+        startDate.setUTCHours(0,0,0,0);
+        const endDate = new Date(p.endDate);
+        endDate.setUTCHours(0,0,0,0);
+        const selDate = new Date(dateString);
+        selDate.setUTCHours(0,0,0,0);
+        return selDate >= startDate && selDate <= endDate;
+    });
   }, [selectedDate, martProducts]);
 
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map-placeholder');
   
   const eventDates = useMemo(() => {
-      const dates = new Set<string>();
+      const dates = new Set<Date>();
       martProducts.forEach(p => {
           if (p.startDate && p.endDate) {
               let currentDate = new Date(p.startDate);
-              const endDate = new Date(p.endDate);
-              while(currentDate <= endDate) {
-                  dates.add(format(currentDate, 'yyyy-MM-dd'));
+              const stopDate = new Date(p.endDate);
+              while(currentDate <= stopDate) {
+                  dates.add(new Date(currentDate));
                   currentDate.setDate(currentDate.getDate() + 1);
               }
           }
       });
-      return Array.from(dates).map(d => new Date(d));
+      return Array.from(dates);
   }, [martProducts]);
 
   return (
@@ -201,7 +210,7 @@ export default function MartPage({ params }: { params: { id: string } }) {
                         classNames={{
                             day_cell: "h-12 w-16 text-sm",
                         }}
-                        disabled={{ before: new Date() }}
+                        disabled={{ before: new Date(new Date().setDate(new Date().getDate() - 1)) }}
                         modifiers={{
                             event: eventDates
                         }}
@@ -255,7 +264,9 @@ export default function MartPage({ params }: { params: { id: string } }) {
                         </CardContent>
                     </Card>
                 ) : selectedDate ? (
-                     <p className="text-center text-muted-foreground mt-4">{format(selectedDate, 'M월 d일')}에는 할인 상품이 없습니다.</p>
+                    <div className="text-center text-muted-foreground mt-4 p-8 bg-muted/50 rounded-lg">
+                        <p>{format(selectedDate, 'M월 d일')}에는 예정된 할인 상품이 없습니다.</p>
+                    </div>
                 ) : null }
               </div>
             </TabsContent>
