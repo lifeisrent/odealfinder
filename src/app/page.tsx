@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -16,27 +16,25 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Icons } from '@/components/icons';
+import { useFavorites } from '@/hooks/use-favorites';
 
 export default function HomePage() {
-  const [marts, setMarts] = useState<Mart[]>(
-    initialMarts.map((mart) => ({ ...mart, isFavorite: false }))
-  );
+  const { favoriteMarts, toggleFavorite, isFavorite } = useFavorites();
 
-  const toggleFavorite = (martId: string) => {
-    setMarts((prevMarts) =>
-      prevMarts.map((mart) =>
-        mart.id === martId ? { ...mart, isFavorite: !mart.isFavorite } : mart
-      )
-    );
-  };
-  
+  const martsWithFavorite = useMemo(() => {
+    return initialMarts.map((mart) => ({
+      ...mart,
+      isFavorite: isFavorite(mart.id),
+    }));
+  }, [isFavorite]);
+
   const sortedMarts = useMemo(() => {
-    return [...marts].sort((a, b) => {
-        if (a.isFavorite && !b.isFavorite) return -1;
-        if (!a.isFavorite && b.isFavorite) return 1;
-        return 0;
+    return [...martsWithFavorite].sort((a, b) => {
+      if (a.isFavorite && !b.isFavorite) return -1;
+      if (!a.isFavorite && b.isFavorite) return 1;
+      return 0;
     });
-  }, [marts]);
+  }, [martsWithFavorite]);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -76,7 +74,7 @@ export default function HomePage() {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {sortedMarts.map((mart: Mart) => (
-            <Card key={mart.id} className="group h-full transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 border-2 border-transparent hover:border-primary flex flex-col">
+            <Card key={mart.id} className={cn("group h-full transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 border-2 flex flex-col", mart.isFavorite ? 'border-primary' : 'border-transparent')}>
                <div className="relative">
                 <Link href={`/marts/${mart.id}`} className="block">
                     <CardHeader>

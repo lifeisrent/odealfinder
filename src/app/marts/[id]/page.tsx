@@ -23,6 +23,8 @@ import type { Product } from '@/lib/types';
 import Link from 'next/link';
 import { useState, useMemo } from 'react';
 import { format, parseISO, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
+import { useFavorites } from '@/hooks/use-favorites';
+import { cn } from '@/lib/utils';
 
 function getProductImage(product: Product) {
   const image = PlaceHolderImages.find((img) => img.id === product.image);
@@ -56,6 +58,7 @@ function DayContentWithCount({ date, products }: { date: Date; products: Product
 
 export default function MartPage({ params }: { params: { id: string } }) {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const mart = marts.find((m) => m.id === params.id);
   const martProducts = allProducts.filter((p) => p.martId === params.id);
@@ -64,6 +67,8 @@ export default function MartPage({ params }: { params: { id: string } }) {
   if (!mart) {
     notFound();
   }
+
+  const isCurrentMartFavorite = isFavorite(mart.id);
 
   const productsOnSelectedDate = useMemo(() => {
     if (!selectedDate) return [];
@@ -115,9 +120,12 @@ export default function MartPage({ params }: { params: { id: string } }) {
                 <span>{mart.hours}</span>
               </div>
               <Separator />
-              <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-                <Icons.Favorite className="mr-2 h-4 w-4" />
-                즐겨찾기 추가
+              <Button 
+                className="w-full"
+                variant={isCurrentMartFavorite ? 'default' : 'secondary'}
+                onClick={() => toggleFavorite(mart.id)}>
+                <Icons.Star className={cn("mr-2 h-4 w-4", isCurrentMartFavorite && "fill-amber-400 text-amber-500")} />
+                {isCurrentMartFavorite ? '즐겨찾기 완료' : '즐겨찾기 추가'}
               </Button>
             </CardContent>
           </Card>
@@ -205,6 +213,7 @@ export default function MartPage({ params }: { params: { id: string } }) {
                         className="rounded-md border p-4 w-full"
                         classNames={{
                             day_cell: "h-12 w-16 text-sm",
+                            day_today: "bg-transparent border border-primary rounded-md",
                         }}
                         modifiers={{
                             event: eventDates
