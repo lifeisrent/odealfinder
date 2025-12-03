@@ -9,6 +9,8 @@ export function useFavorites() {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    // This effect runs only on the client, after the component has mounted.
+    setIsMounted(true);
     try {
       const item = window.localStorage.getItem(FAVORITES_KEY);
       if (item) {
@@ -17,10 +19,10 @@ export function useFavorites() {
     } catch (error) {
       console.error('Error reading favorites from localStorage', error);
     }
-    setIsMounted(true);
   }, []);
 
   useEffect(() => {
+    // This effect runs only on the client and when favoriteMarts state changes.
     if (isMounted) {
       try {
         window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteMarts));
@@ -45,6 +47,7 @@ export function useFavorites() {
     [favoriteMarts]
   );
   
+  // On initial server render and client-side pre-hydration, return dummy values.
   if (!isMounted) {
     return {
         favoriteMarts: [],
