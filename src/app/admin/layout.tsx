@@ -45,8 +45,8 @@ export default function AdminLayout({
     }
   };
   
-  // This is a simple way to detect the login page.
-  // A more robust way would involve Next.js route groups `(auth)`.
+  // This is a simple way to detect the login page by checking the component's name.
+  // This helps prevent a redirect loop on the login page itself.
   const isLoginPage = (children as any)?.type?.name === 'LoginPage';
 
   if (isLoginPage) {

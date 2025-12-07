@@ -10,32 +10,14 @@ import {
 } from '@/components/ui/card';
 import { marts as initialMarts } from '@/lib/data';
 import type { Mart } from '@/lib/types';
-import { Utensils, MapPin, Tag, Search, Star } from 'lucide-react';
+import { Utensils, MapPin, Tag, Search } from 'lucide-react';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Icons } from '@/components/icons';
-import { useFavorites } from '@/hooks/use-favorites';
 
 export default function HomePage() {
-  const { favoriteMarts, toggleFavorite, isFavorite } = useFavorites();
-
-  const martsWithFavorite = useMemo(() => {
-    return initialMarts.map((mart) => ({
-      ...mart,
-      isFavorite: isFavorite(mart.id),
-    }));
-  }, [isFavorite]);
-
-  const sortedMarts = useMemo(() => {
-    return [...martsWithFavorite].sort((a, b) => {
-      if (a.isFavorite && !b.isFavorite) return -1;
-      if (!a.isFavorite && b.isFavorite) return 1;
-      return 0;
-    });
-  }, [martsWithFavorite]);
-
   return (
     <div className="container mx-auto px-4 py-8">
       <header className="text-center mb-12">
@@ -73,10 +55,9 @@ export default function HomePage() {
           📍 오산시 마트 리스트
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {sortedMarts.map((mart: Mart) => (
-            <Card key={mart.id} className={cn("group h-full transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1 border-2 flex flex-col", mart.isFavorite ? 'border-primary' : 'border-transparent')}>
-               <div className="relative">
-                <Link href={`/marts/${mart.id}`} className="block">
+          {initialMarts.map((mart: Mart) => (
+            <Card key={mart.id} className="group h-full transition-all duration-300 ease-in-out hover:shadow-lg hover:-translate-y-1">
+               <Link href={`/marts/${mart.id}`} className="block">
                     <CardHeader>
                     <CardTitle className="flex items-center gap-2 font-headline">
                         <Utensils className="h-6 w-6 text-primary" />
@@ -97,19 +78,6 @@ export default function HomePage() {
                     </div>
                     </CardContent>
                 </Link>
-                 <Button
-                    variant="ghost"
-                    size="icon"
-                    className="absolute top-2 right-2 text-muted-foreground hover:text-amber-500"
-                    onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        toggleFavorite(mart.id);
-                    }}
-                    >
-                    <Icons.Star className={cn("h-6 w-6", mart.isFavorite && "fill-amber-400 text-amber-500")} />
-                </Button>
-               </div>
             </Card>
           ))}
         </div>
