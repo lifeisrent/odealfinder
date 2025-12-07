@@ -59,7 +59,7 @@ export default function LoginPage() {
       toast({
         variant: 'destructive',
         title: '로그인 실패',
-        description: '아이디 또는 비밀번호가 올바르지 않습니다.',
+        description: '아이디와 패스워드가 일치하지 않습니다.',
       });
       console.error(error);
     }
