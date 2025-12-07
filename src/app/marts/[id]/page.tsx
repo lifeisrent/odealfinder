@@ -49,7 +49,7 @@ function DayContentWithCount({ date, products }: { date: Date; products: Product
         <div className="relative w-full h-full flex flex-col items-center justify-center">
             <span>{day}</span>
             {count > 0 && (
-                 <span className="absolute bottom-1 text-xs text-primary font-bold">● {count}</span>
+                 <span className="absolute bottom-1 text-xs text-primary font-bold">●</span>
             )}
         </div>
     );
