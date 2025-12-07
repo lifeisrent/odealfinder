@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -14,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardPage() {
-    const { user } = useUser();
+    const { user, isUserLoading } = useUser();
     const { toast } = useToast();
 
     const [mart, setMart] = useState<MartType | null>(null);
@@ -23,6 +22,21 @@ export default function DashboardPage() {
     const [martPhone, setMartPhone] = useState('');
     const [martHours, setMartHours] = useState('');
 
+    useEffect(() => {
+        // Find the initial mart data for the default admin user for display purposes
+        const initialAdmin = adminAccounts.find(acc => acc.email === 'hmook2@naver.com');
+        if (initialAdmin) {
+            const initialMart = marts.find(m => m.name === initialAdmin.martName);
+            if (initialMart) {
+                 setMart(initialMart);
+                 setMartName(initialMart.name);
+                 setMartAddress(initialMart.address);
+                 setMartPhone(initialMart.phone);
+                 setMartHours(initialMart.hours);
+            }
+        }
+    }, []);
+    
     useEffect(() => {
         if (user && user.email) {
             const adminAccount = adminAccounts.find(acc => acc.email === user.email);
@@ -47,14 +61,14 @@ export default function DashboardPage() {
         });
     };
     
-    if (!mart) {
+    if (isUserLoading || !mart) {
         return (
             <div className="p-4 md:p-8">
                  <h1 className="text-3xl font-bold mb-8 font-headline">대시보드</h1>
                 <Card>
                     <CardHeader>
-                        <CardTitle><Skeleton className="h-8 w-48" /></CardTitle>
-                        <CardDescription><Skeleton className="h-4 w-64 mt-2" /></CardDescription>
+                        <CardTitle>마트 정보 관리</CardTitle>
+                        <CardDescription>마트의 기본 정보를 수정할 수 있습니다.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="flex items-center space-x-4">
