@@ -8,6 +8,10 @@ import { useUser } from '@/firebase';
 export function SiteHeader() {
   const { user, isUserLoading } = useUser();
 
+  const isMartOwner = user?.email?.includes('@example.com');
+  const mypageHref = isMartOwner ? '/admin/dashboard' : '/mypage';
+  const mypageText = isMartOwner ? '사장님페이지' : '마이페이지';
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 max-w-screen-2xl items-center">
@@ -37,9 +41,9 @@ export function SiteHeader() {
               <div className="w-24 h-9" /> // 로딩 중 레이아웃 깨짐 방지
             ) : user ? (
               <Button asChild>
-                <Link href="/mypage">
+                <Link href={mypageHref}>
                   <Icons.User className="mr-2 h-4 w-4" />
-                  마이페이지
+                  {mypageText}
                 </Link>
               </Button>
             ) : (
