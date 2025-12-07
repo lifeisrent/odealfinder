@@ -65,6 +65,14 @@ export default function AdminLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="계정 관리">
+                <Link href="/admin/accounts">
+                  <Icons.Users />
+                  <span>계정 관리</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="고객 의견">
                 <Link href="#">
                   <Icons.Comments />

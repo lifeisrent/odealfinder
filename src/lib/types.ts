@@ -40,3 +40,10 @@ export type Comment = {
   isVendorReply: boolean;
   likes: number;
 };
+
+export type AdminAccount = {
+  id: string;
+  martName: string;
+  email: string;
+  password?: string;
+};

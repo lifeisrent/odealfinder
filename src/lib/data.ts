@@ -1,4 +1,4 @@
-import type { Mart, Product, DiscountEvent, Comment } from './types';
+import type { Mart, Product, DiscountEvent, Comment, AdminAccount } from './types';
 
 export const products: Product[] = [
   { id: 'p1', name: '삼겹살 600g', originalPrice: 18000, salePrice: 12000, category: '육류', martId: 'm1', martName: '오산축산물도매센터', stock: 50, image: 'product-meat', startDate: '2025-11-20', endDate: '2025-11-27' },
@@ -62,4 +62,11 @@ export const comments: Comment[] = [
     { id: 'c1', martId: 'm1', author: '알뜰주부', text: '여기 고기 진짜 신선하고 싸요! 삼겹살 세일할 때 꼭 삽니다.', timestamp: '2024-11-19T10:30:00Z', isVendorReply: false, likes: 5 },
     { id: 'c2', martId: 'm1', author: '오산축산물도매센터', text: '감사합니다! 언제나 좋은 품질로 보답하겠습니다.', timestamp: '2024-11-19T11:00:00Z', isVendorReply: true, likes: 2 },
     { id: 'c3', martId: 'm2', author: '자취생', text: '채소가 정말 싱싱해요. 사장님도 친절하심.', timestamp: '2024-11-20T14:00:00Z', isVendorReply: false, likes: 8 },
+];
+
+export const adminAccounts: AdminAccount[] = [
+    { id: 'admin1', martName: '총괄 관리자', email: 'hmook@naver.com', password: '1q2w3e$R' },
+    { id: 'admin2', martName: '오산축산물도매센터', email: 'mart1@example.com', password: 'password1' },
+    { id: 'admin3', martName: '싱싱야채청과', email: 'mart2@example.com', password: 'password2' },
+    { id: 'admin4', martName: '세계로마트 오산점', email: 'mart3@example.com', password: 'password3' },
 ];
