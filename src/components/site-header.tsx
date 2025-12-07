@@ -8,7 +8,8 @@ import { cn } from '@/lib/utils';
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const isLoggedIn = pathname.startsWith('/admin');
+  // The user is logged in if they are in the admin section, but not on the login page itself.
+  const isLoggedIn = pathname.startsWith('/admin') && pathname !== '/admin/login';
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
