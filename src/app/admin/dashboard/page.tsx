@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -56,8 +57,8 @@ export default function DashboardPage() {
                  <h1 className="text-3xl font-bold mb-8 font-headline">대시보드</h1>
                 <Card>
                     <CardHeader>
-                        <Skeleton className="h-8 w-48" />
-                        <Skeleton className="h-4 w-64 mt-2" />
+                        <CardTitle><Skeleton className="h-8 w-48" /></CardTitle>
+                        <CardDescription><Skeleton className="h-4 w-64 mt-2" /></CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         {[...Array(5)].map((_, i) => (
