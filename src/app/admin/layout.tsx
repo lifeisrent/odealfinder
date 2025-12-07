@@ -93,7 +93,7 @@ export default function AdminLayout({
                 <p className="text-xs text-muted-foreground">사장님</p>
             </div>
             <Button variant="ghost" size="icon" asChild>
-                <Link href="/">
+                <Link href="/admin/login">
                     <Icons.Logout className="w-4 h-4"/>
                 </Link>
             </Button>
