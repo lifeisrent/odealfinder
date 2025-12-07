@@ -40,7 +40,7 @@ export default function AdminLayout({
     if (!auth) return;
     try {
       await signOut(auth);
-      router.push('/admin/login');
+      router.push('/');
     } catch (error) {
       console.error('Logout failed', error);
     }

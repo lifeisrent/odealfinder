@@ -20,7 +20,7 @@ import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 
 export default function MyPage() {
-  const { favoriteMarts, isFavorite, toggleFavorite } = useFavorites();
+  const { isFavorite, toggleFavorite } = useFavorites();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
@@ -42,6 +42,24 @@ export default function MyPage() {
         <p>Loading...</p>
       </div>
     );
+  }
+
+  // A simple check to differentiate between a normal user and a mart owner
+  // In a real app, this would be based on roles or custom claims
+  const isMartOwner = user.email && user.email.includes('@example.com');
+
+  if (isMartOwner) {
+      // For mart owners, show the admin dashboard link.
+      // Or you can redirect them directly: router.push('/admin/dashboard');
+      return (
+        <div className="container mx-auto px-4 py-8 text-center">
+            <h1 className="text-2xl font-bold mb-4">사장님 페이지</h1>
+            <p className="mb-8">사장님 관리자 페이지로 이동하여 마트를 관리하세요.</p>
+            <Button asChild>
+                <Link href="/admin/dashboard">관리자 대시보드로 이동</Link>
+            </Button>
+        </div>
+      )
   }
 
   return (
