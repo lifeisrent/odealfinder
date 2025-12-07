@@ -54,7 +54,7 @@ export default function LoginPage() {
         title: '로그인 성공',
         description: `${userCredential.user.email}님, 환영합니다!`,
       });
-      router.push('/admin/dashboard');
+      router.push('/');
     } catch (error: any) {
       toast({
         variant: 'destructive',
