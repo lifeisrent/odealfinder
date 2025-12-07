@@ -33,12 +33,13 @@ export function useFavorites() {
   }, [favoriteMarts, isMounted]);
 
   const toggleFavorite = useCallback((martId: string) => {
+    if (!isMounted) return;
     setFavoriteMarts((prev) =>
       prev.includes(martId)
         ? prev.filter((id) => id !== martId)
         : [...prev, martId]
     );
-  }, []);
+  }, [isMounted]);
 
   const isFavorite = useCallback(
     (martId: string) => {
