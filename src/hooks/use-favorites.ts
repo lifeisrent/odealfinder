@@ -42,9 +42,10 @@ export function useFavorites() {
 
   const isFavorite = useCallback(
     (martId: string) => {
+      if (!isMounted) return false;
       return favoriteMarts.includes(martId);
     },
-    [favoriteMarts]
+    [favoriteMarts, isMounted]
   );
   
   // On initial server render and client-side pre-hydration, return dummy values.

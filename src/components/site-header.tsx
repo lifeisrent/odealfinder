@@ -11,11 +11,13 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { user, isUserLoading } = useUser();
   
-  // The user is logged in if they have a user object and are not on the login page.
-  const isLoggedIn = !isUserLoading && user && pathname !== '/admin/login';
+  const isLoginPage = pathname === '/admin/login';
+  
+  // The user is logged in if they have a user object.
+  const isLoggedIn = !isUserLoading && user;
 
-  // Don't render header on login page
-  if (pathname === '/admin/login') {
+  // Don't render header on login page, unless user is not loaded yet
+  if (isLoginPage && !isUserLoading) {
     return null;
   }
 
@@ -52,7 +54,9 @@ export function SiteHeader() {
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-4">
           <nav className="flex items-center space-x-1">
-            {isLoggedIn ? (
+            {isUserLoading ? (
+              <div className="w-24 h-9 bg-muted rounded-md animate-pulse" />
+            ) : isLoggedIn ? (
                <Button asChild>
                 <Link href="/admin/dashboard">
                   <Icons.User className="mr-2 h-4 w-4" />

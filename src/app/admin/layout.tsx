@@ -36,6 +36,7 @@ export default function AdminLayout({
   }, [user, isUserLoading, router]);
 
   const handleLogout = async () => {
+    if (!auth) return;
     try {
       await signOut(auth);
       router.push('/admin/login');
