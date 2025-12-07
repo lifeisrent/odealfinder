@@ -18,17 +18,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogClose,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { adminAccounts } from '@/lib/data';
+import { adminAccounts as initialAdminAccounts } from '@/lib/data';
 import type { AdminAccount } from '@/lib/types';
 import { Icons } from '@/components/icons';
 
 export default function AccountsPage() {
-  const [accountList, setAccountList] = useState<AdminAccount[]>(adminAccounts);
+  const [accountList, setAccountList] = useState<AdminAccount[]>(initialAdminAccounts);
   const [selectedAccount, setSelectedAccount] = useState<AdminAccount | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 

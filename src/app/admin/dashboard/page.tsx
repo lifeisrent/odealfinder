@@ -1,51 +1,28 @@
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { marts, adminAccounts } from '@/lib/data';
-import type { Mart as MartType } from '@/lib/types';
-import { useUser } from '@/firebase';
+import { marts } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
-    const { user } = useUser();
     const { toast } = useToast();
+    
+    // Always use the first mart from the dummy data for simplicity
+    const currentMart = marts.find(m => m.name === '오산축산물도매센터');
 
-    const [mart, setMart] = useState<MartType | null>(null);
-    const [martName, setMartName] = useState('');
-    const [martAddress, setMartAddress] = useState('');
-    const [martPhone, setMartPhone] = useState('');
-    const [martHours, setMartHours] = useState('');
-
-    useEffect(() => {
-        // Default to the main admin's mart for display purposes
-        let currentMart = marts.find(m => m.name === '오산축산물도매센터');
-
-        if (user && user.email) {
-            const adminAccount = adminAccounts.find(acc => acc.email === user.email);
-            if (adminAccount) {
-                const userMart = marts.find(m => m.name === adminAccount.martName);
-                if (userMart) {
-                    currentMart = userMart;
-                }
-            }
-        }
-        
-        if (currentMart) {
-             setMart(currentMart);
-             setMartName(currentMart.name);
-             setMartAddress(currentMart.address);
-             setMartPhone(currentMart.phone);
-             setMartHours(currentMart.hours);
-        }
-    }, [user]);
+    const [martName, setMartName] = useState(currentMart?.name || '');
+    const [martAddress, setMartAddress] = useState(currentMart?.address || '');
+    const [martPhone, setMartPhone] = useState(currentMart?.phone || '');
+    const [martHours, setMartHours] = useState(currentMart?.hours || '');
 
     const handleUpdate = () => {
-        console.log('Updated Mart Info:', { martName, martAddress, martPhone, martHours });
+        // This is a demo function, so it just shows a toast.
         toast({
             title: '정보 업데이트 완료',
             description: `${martName}의 정보가 성공적으로 업데이트되었습니다. (데모)`,
@@ -76,8 +53,7 @@ export default function DashboardPage() {
                             <Input id="mart-address" value={martAddress} onChange={(e) => setMartAddress(e.target.value)} className="max-w-sm"/>
                         </div>
                          <div className="flex items-center space-x-4">
-                            <Label htmlFor="mart-phone" className="w-24 text-right">전화번호</Label>
-                            <Input id="mart-phone" value={martPhone} onChange={(e) => setMartPhone(e.target.value)} className="max-w-sm"/>
+                            <Label htmlFor="mart-phone" className="w-24 text-right">전화번호</Label>                            <Input id="mart-phone" value={martPhone} onChange={(e) => setMartPhone(e.target.value)} className="max-w-sm"/>
                         </div>
                         <div className="flex items-center space-x-4">
                             <Label htmlFor="mart-hours" className="w-24 text-right">영업시간</Label>

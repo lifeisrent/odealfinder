@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -17,7 +18,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
   DialogClose,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -29,13 +29,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { products } from '@/lib/data';
+import { products as initialProducts } from '@/lib/data';
 import type { Product } from '@/lib/types';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 
 export default function ProductsPage() {
-  const [productList, setProductList] = useState<Product[]>(products.filter(p => p.martId === 'm1'));
+  const [productList, setProductList] = useState<Product[]>(initialProducts.filter(p => p.martId === 'm1'));
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -59,10 +59,9 @@ export default function ProductsPage() {
     const categoryValue = formData.get('category') as string;
     const validCategories: Product['category'][] = ['채소', '육류', '유제품', '과자'];
 
-    // Ensure the category is a valid one before casting
     const category: Product['category'] = validCategories.includes(categoryValue as any) 
       ? categoryValue as Product['category'] 
-      : '채소'; // Default to a valid category if something goes wrong
+      : '채소';
 
     const newProductData = {
         name: formData.get('name') as string,
@@ -74,10 +73,8 @@ export default function ProductsPage() {
     };
     
     if (selectedProduct) {
-        // Update existing product
         setProductList(productList.map(p => p.id === selectedProduct.id ? {...p, ...newProductData} as Product : p));
     } else {
-        // Add new product
         const newProduct: Product = {
             id: `p${productList.length + 10}`,
             martId: 'm1',
