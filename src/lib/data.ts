@@ -65,7 +65,7 @@ export const comments: Comment[] = [
 ];
 
 export const adminAccounts: AdminAccount[] = [
-    { id: 'admin1', martName: '총괄 관리자', email: 'hmook@naver.com', password: '1q2w3e$R' },
+    { id: 'admin1', martName: '총괄 관리자', email: 'hmook2@naver.com', password: '1q2w3e$R' },
     { id: 'admin2', martName: '오산축산물도매센터', email: 'mart1@example.com', password: 'password1' },
     { id: 'admin3', martName: '싱싱야채청과', email: 'mart2@example.com', password: 'password2' },
     { id: 'admin4', martName: '세계로마트 오산점', email: 'mart3@example.com', password: 'password3' },
