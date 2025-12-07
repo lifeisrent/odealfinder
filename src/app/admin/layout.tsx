@@ -101,7 +101,7 @@ export default function AdminLayout({
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="고객 의견">
-                <Link href="#">
+                <Link href="/admin/comments">
                   <Icons.Comments />
                   <span>고객 의견</span>
                 </Link>
