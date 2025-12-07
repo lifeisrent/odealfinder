@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "Mart": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Mart",
+      "type": "object",
+      "description": "Represents a mart (store) in the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Mart entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the mart."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the mart."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Latitude coordinate of the mart's location."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Longitude coordinate of the mart's location."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the mart."
+        },
+        "openingHours": {
+          "type": "string",
+          "description": "Opening hours of the mart."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Reference to the MartOwner. (Relationship: MartOwner 1:N Mart)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "address",
+        "latitude",
+        "longitude",
+        "phoneNumber",
+        "openingHours",
+        "ownerId"
+      ]
+    },
+    "MartOwner": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MartOwner",
+      "type": "object",
+      "description": "Represents a mart owner (vendor) in the system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MartOwner entity."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the mart owner."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the mart owner.",
+          "format": "email"
+        },
+        "martIds": {
+          "type": "array",
+          "description": "References to Marts. (Relationship: MartOwner 1:N Mart)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "phoneNumber",
+        "email"
+      ]
+    },
+    "Product": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Product",
+      "type": "object",
+      "description": "Represents a product available at a mart.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Product entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the product."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the product (e.g., Dairy, Meat, Produce)."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category"
+      ]
+    },
+    "DiscountEvent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DiscountEvent",
+      "type": "object",
+      "description": "Represents a discount event for a product at a specific mart.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DiscountEvent entity."
+        },
+        "martId": {
+          "type": "string",
+          "description": "Reference to the Mart. (Relationship: Mart 1:N DiscountEvent)"
+        },
+        "productId": {
+          "type": "string",
+          "description": "Reference to the Product. (Relationship: Product 1:N DiscountEvent)"
+        },
+        "originalPrice": {
+          "type": "number",
+          "description": "Original price of the product."
+        },
+        "discountedPrice": {
+          "type": "number",
+          "description": "Discounted price of the product during the event."
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date of the discount event.",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "description": "End date of the discount event.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "martId",
+        "productId",
+        "originalPrice",
+        "discountedPrice",
+        "startDate",
+        "endDate"
+      ]
+    },
+    "Comment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Comment",
+      "type": "object",
+      "description": "Represents a user comment on a mart.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Comment entity."
+        },
+        "martId": {
+          "type": "string",
+          "description": "Reference to the Mart. (Relationship: Mart 1:N Comment)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Identifier for the User who made the comment.  This could be a Firebase Auth UID or similar external auth ID."
+        },
+        "text": {
+          "type": "string",
+          "description": "The text content of the comment."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the comment was created.",
+          "format": "date-time"
+        },
+        "replyToId": {
+          "type": "string",
+          "description": "Reference to another Comment. Allows for threaded replies. (Relationship: Comment 1:N Comment (self-referential))"
+        }
+      },
+      "required": [
+        "id",
+        "martId",
+        "userId",
+        "text",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/marts/{martId}",
+        "definition": {
+          "entityName": "Mart",
+          "schema": {
+            "$ref": "#/backend/entities/Mart"
+          },
+          "description": "Collection of mart (store) documents. Includes denormalized 'ownerId' to enable ownership checks.",
+          "params": [
+            {
+              "name": "martId",
+              "description": "The unique identifier of the mart."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/mart_owners/{martOwnerId}",
+        "definition": {
+          "entityName": "MartOwner",
+          "schema": {
+            "$ref": "#/backend/entities/MartOwner"
+          },
+          "description": "Collection of mart owner (vendor) documents.",
+          "params": [
+            {
+              "name": "martOwnerId",
+              "description": "The unique identifier of the mart owner (vendor)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/products/{productId}",
+        "definition": {
+          "entityName": "Product",
+          "schema": {
+            "$ref": "#/backend/entities/Product"
+          },
+          "description": "Collection of product documents.",
+          "params": [
+            {
+              "name": "productId",
+              "description": "The unique identifier of the product."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/marts/{martId}/discount_events/{discountEventId}",
+        "definition": {
+          "entityName": "DiscountEvent",
+          "schema": {
+            "$ref": "#/backend/entities/DiscountEvent"
+          },
+          "description": "Subcollection of discount events for a specific mart. Includes denormalized 'martId' for authorization independence.",
+          "params": [
+            {
+              "name": "martId",
+              "description": "The unique identifier of the mart."
+            },
+            {
+              "name": "discountEventId",
+              "description": "The unique identifier of the discount event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/marts/{martId}/comments/{commentId}",
+        "definition": {
+          "entityName": "Comment",
+          "schema": {
+            "$ref": "#/backend/entities/Comment"
+          },
+          "description": "Subcollection of comments for a specific mart. Includes denormalized 'martId' and 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "martId",
+              "description": "The unique identifier of the mart."
+            },
+            {
+              "name": "commentId",
+              "description": "The unique identifier of the comment."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure is designed to support the O-Deal Finder application, separating user-accessible data from vendor-managed data. It prioritizes authorization independence, clarity, and security, especially concerning user-generated content (comments) and vendor-specific data. This design emphasizes Authorization Independence via denormalization and Structural Segregation (Homogeneous Security Posture).\n\n**Authorization Independence and QAPs:**\n\n*   **Marts and Mart Owners:** Marts are owned by MartOwners.  Since `Mart` entities need to be generally accessible for listing, filtering, and viewing details (QAPs), the `ownerId` field enables security rules to enforce ownership when vendors create/update mart details. List operations are secured because all documents in the `marts` collection have the same security requirements.\n*   **Discount Events:** Each `DiscountEvent` is associated with a specific `Mart`. `martId` is denormalized into the `DiscountEvent` documents to eliminate `get()` calls in security rules to verify a vendor's ownership of the mart.  This also enables performant `list` operations for discount events associated with a particular mart.\n*   **Comments:** Comments are associated with a specific `Mart`.  The `martId` and `userId` are denormalized into the `Comment` documents.  This is critical.  A security rule must ensure that the `userId` matches `request.auth.uid` if a user is logged in, or allow anonymous users to create comments with a `userId` that can be used as a unique identifier. The `martId` denormalization ensures that comments can be queried efficiently by mart without needing to perform additional lookups or joins. List operations are supported for comments. Vendors can moderate (reply) comments. This is handled via a security rule that ensures the vendor owns the Mart associated with a comment.\n\n**Structural Segregation:**\n\n*   Mart data and vendor-specific data are segregated. This means data that requires vendor authentication to modify (like mart details, discount events) are separated from general user data (like comments, and mart listings).\n*   Vendor-specific data is further segregated behind the `/mart_owners/{martOwnerId}` path to ensure that only the owning vendor can access and modify data related to their mart(s).\n\n**Access Modeling:**\n\n*   Path-based ownership is used for vendors and their marts (`/mart_owners/{martOwnerId}/marts/{martId}`).\n*   The `DiscountEvent` subcollection follows the pattern `/marts/{martId}/discount_events/{discountEventId}`.\n*   The `Comment` subcollection follows the pattern `/marts/{martId}/comments/{commentId}`.\n\n**Data Clarity and Predictability:**\n\n*   The structure uses explicit naming conventions (e.g., `ownerId`, `martId`, `productId`).\n*   The schema for each entity is well-defined, and required fields are enforced."
+  }
+}

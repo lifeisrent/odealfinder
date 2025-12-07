@@ -1,0 +1,208 @@
+/**
+ * Core Philosophy: This ruleset establishes a clear separation between publicly
+ * accessible data and owner-managed data. Marts, products, and their associated
+ * discount events and comments are publicly readable to support the application's
+ * browsing features. However, all write operations are strictly controlled,
+ * ensuring that only authenticated owners can manage their specific resources
+ * (e.g., a mart owner managing their mart's details and events, or a user
+ * managing their own comments).
+ *
+ * Data Structure: The data is organized around top-level collections for 'marts',
+ * 'mart_owners', and 'products'. Mart-specific data, such as 'discount_events'
+ * and 'comments', are logically nested in subcollections under the relevant
+ * '/marts/{martId}' document. This provides a clear and scalable hierarchy.
+ *
+ * Key Security Decisions:
+ * - Mart Owner Exclusivity: The '/mart_owners/{martOwnerId}' path is locked
+ *   down so that a user can only ever access their own document. Listing mart
+ *   owners is disabled to protect user privacy.
+ * - Public Read, Owner Write: Core collections like 'marts' and subcollections
+ *   like 'comments' and 'discount_events' are publicly readable. Writes are
+ *   secured by checking an ownership field (e.g., 'ownerId', 'userId') on the
+ *   document itself.
+ * - Subcollection Authorization: Rules for subcollections (like discount events)
+ *   derive their write permissions from the parent mart document. This is
+ *   achieved by performing a `get()` call to the parent mart to verify its
+ *   'ownerId', ensuring only the mart owner can add or modify events for their mart.
+ * - Moderation Rights: As specified in the application logic, mart owners are
+ *   granted moderation rights (delete) over comments posted on their mart's page,
+ *   in addition to the original comment author's right to delete their own comment.
+ * - Read-Only Catalog: The 'products' collection is treated as a global,
+ *   read-only catalog. Client-side writes are disabled, assuming this data is
+ *   managed through a trusted backend process (e.g., Admin SDK).
+ *
+ * Denormalization for Authorization: This ruleset relies heavily on denormalized
+ * owner IDs to function securely and efficiently.
+ * - The `ownerId` on a `Mart` document allows for fast, simple write validation
+ *   without needing to consult other documents.
+ * - The `userId` on a `Comment` document is critical for allowing users to
+ *   edit or delete their own content.
+ *
+ * Structural Segregation:
+ * - Private mart owner profiles ('/mart_owners') are structurally separate
+ *   from public mart data ('/marts'), preventing any accidental data leakage
+ *   through list queries.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions for Reusability and Clarity
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the request's authenticated user UID matches the provided userId.
+     * This is the fundamental check for document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies that a document already exists. Crucial for all update and delete
+     * operations to prevent acting on non-existent data.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+    
+    /**
+     * Checks if the current user is the owner of the specified Mart.
+     * Performs a single document read, which is necessary for securing subcollections.
+     */
+    function isMartOwner(martId) {
+        return isSignedIn() && get(/databases/$(database)/documents/marts/$(martId)).data.ownerId == request.auth.uid;
+    }
+
+    /**
+     * Validates that the ownerId field of a new mart document matches the creator's UID.
+     */
+    function isCreatingOwnMart() {
+      return isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    /**
+     * Validates immutability of the ownerId on mart updates.
+     */
+    function martOwnerIsUnchanged() {
+        return request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    /**
+     * Validates that the userId field of a new comment matches the creator's UID.
+     */
+    function isCreatingOwnComment() {
+      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    /**
+     * Validates relational integrity for a new document in a subcollection.
+     */
+    function newSubcollectionDocIsValid(martId) {
+        return request.resource.data.martId == martId;
+    }
+
+    /**
+     * Validates immutability of key relational fields on subcollection document updates.
+     */
+    function subcollectionDocIsUnchanged(martId) {
+        return request.resource.data.martId == resource.data.martId &&
+               request.resource.data.martId == martId;
+    }
+    
+    /**
+     * Validates immutability of key relational fields for comments.
+     */
+    function commentFieldsAreUnchanged() {
+        return request.resource.data.userId == resource.data.userId &&
+               request.resource.data.martId == resource.data.martId;
+    }
+
+
+    /**
+     * @description Rules for mart owner profiles. Only the owner can manage their own profile.
+     * @path /mart_owners/{martOwnerId}
+     * @allow (get) An authenticated user reads their own profile: `martOwnerId == auth.uid`.
+     * @deny (get) A user tries to read another user's profile.
+     * @deny (list) A user tries to list all mart owners.
+     * @principle Restricts access to a user's own data tree.
+     */
+    match /mart_owners/{martOwnerId} {
+      allow get: if isOwner(martOwnerId);
+      allow list: if false;
+      allow create: if isOwner(martOwnerId) && request.resource.data.id == martOwnerId;
+      allow update: if isOwner(martOwnerId) && isExistingDoc() && request.resource.data.id == resource.data.id;
+      allow delete: if isOwner(martOwnerId) && isExistingDoc();
+    }
+
+    /**
+     * @description Rules for marts. Marts are public to read, but only the designated owner can write.
+     * @path /marts/{martId}
+     * @allow (get) Any user, signed in or not, can view a mart's details.
+     * @allow (create) An authenticated user creates a mart, setting themselves as the `ownerId`.
+     * @deny (update) A user tries to update a mart they do not own.
+     * @principle Implements a "Public Read, Owner-Only Write" model.
+     */
+    match /marts/{martId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isCreatingOwnMart();
+      allow update: if isOwner(resource.data.ownerId) && isExistingDoc() && martOwnerIsUnchanged();
+      allow delete: if isOwner(resource.data.ownerId) && isExistingDoc();
+
+      /**
+       * @description Rules for discount events. Publicly readable, but only the parent mart owner can manage them.
+       * @path /marts/{martId}/discount_events/{discountEventId}
+       * @allow (get) Any user can view a discount event.
+       * @allow (create) The owner of the parent mart creates a new event.
+       * @deny (create) A user who does not own the parent mart tries to create an event.
+       * @principle Enforces ownership based on a parent document in the hierarchy.
+       */
+      match /discount_events/{discountEventId} {
+        allow get: if true;
+        allow list: if true;
+        allow create: if isMartOwner(martId) && newSubcollectionDocIsValid(martId);
+        allow update: if isMartOwner(martId) && isExistingDoc() && subcollectionDocIsUnchanged(martId);
+        allow delete: if isMartOwner(martId) && isExistingDoc();
+      }
+
+      /**
+       * @description Rules for comments. Publicly readable. Users can create comments and manage their own. Mart owners can moderate (delete) comments on their mart.
+       * @path /marts/{martId}/comments/{commentId}
+       * @allow (create) An authenticated user posts a comment on a mart.
+       * @allow (delete) The user who wrote the comment deletes it.
+       * @allow (delete) The owner of the mart deletes a comment posted on their mart.
+       * @deny (update) A user tries to edit a comment written by someone else.
+       * @principle Enforces document ownership for writes and allows parent-level moderation.
+       */
+      match /comments/{commentId} {
+        allow get: if true;
+        allow list: if true;
+        allow create: if isCreatingOwnComment() && newSubcollectionDocIsValid(martId);
+        allow update: if isOwner(resource.data.userId) && isExistingDoc() && commentFieldsAreUnchanged();
+        allow delete: if isExistingDoc() && (isOwner(resource.data.userId) || isMartOwner(martId));
+      }
+    }
+
+    /**
+     * @description Rules for the global product catalog. Data is public and read-only from the client.
+     * @path /products/{productId}
+     * @allow (get, list) Any user can read the product catalog.
+     * @deny (create, update, delete) All client-side writes are forbidden.
+     * @principle Secures data by making it a read-only public resource, assuming writes are handled by a trusted backend.
+     */
+    match /products/{productId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
