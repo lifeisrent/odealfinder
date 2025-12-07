@@ -1,12 +1,79 @@
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { marts } from "@/lib/data";
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { marts, adminAccounts } from '@/lib/data';
+import type { Mart as MartType } from '@/lib/types';
+import { useUser } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardPage() {
-    const mart = marts[0]; // Use the first mart as a mock
+    const { user } = useUser();
+    const { toast } = useToast();
+
+    const [mart, setMart] = useState<MartType | null>(null);
+    const [martName, setMartName] = useState('');
+    const [martAddress, setMartAddress] = useState('');
+    const [martPhone, setMartPhone] = useState('');
+    const [martHours, setMartHours] = useState('');
+
+    useEffect(() => {
+        if (user && user.email) {
+            // Find the admin account corresponding to the logged-in user
+            const adminAccount = adminAccounts.find(acc => acc.email === user.email);
+            if (adminAccount) {
+                // Find the mart associated with that admin account
+                const userMart = marts.find(m => m.name === adminAccount.martName);
+                if (userMart) {
+                    setMart(userMart);
+                    setMartName(userMart.name);
+                    setMartAddress(userMart.address);
+                    setMartPhone(userMart.phone);
+                    setMartHours(userMart.hours);
+                }
+            }
+        }
+    }, [user]);
+
+    const handleUpdate = () => {
+        // In a real application, you would send this data to your backend/database.
+        // Here, we'll just show a toast notification as a confirmation.
+        console.log('Updated Mart Info:', { martName, martAddress, martPhone, martHours });
+        toast({
+            title: '정보 업데이트 완료',
+            description: `${martName}의 정보가 성공적으로 업데이트되었습니다. (데모)`,
+        });
+    };
+    
+    if (!mart) {
+        return (
+            <div className="p-4 md:p-8">
+                 <h1 className="text-3xl font-bold mb-8 font-headline">대시보드</h1>
+                <Card>
+                    <CardHeader>
+                        <Skeleton className="h-8 w-48" />
+                        <Skeleton className="h-4 w-64 mt-2" />
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                        {[...Array(5)].map((_, i) => (
+                             <div key={i} className="flex items-center space-x-4">
+                                <Skeleton className="h-6 w-24" />
+                                <Skeleton className="h-10 w-full max-w-sm" />
+                            </div>
+                        ))}
+                         <div className="flex justify-end">
+                            <Skeleton className="h-10 w-32" />
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+        )
+    }
 
     return (
         <div className="p-4 md:p-8">
@@ -25,22 +92,22 @@ export default function DashboardPage() {
                         </div>
                         <div className="flex items-center space-x-4">
                             <Label htmlFor="mart-name" className="w-24 text-right">마트 이름</Label>
-                            <Input id="mart-name" defaultValue={mart.name} className="max-w-sm"/>
+                            <Input id="mart-name" value={martName} onChange={(e) => setMartName(e.target.value)} className="max-w-sm"/>
                         </div>
                         <div className="flex items-center space-x-4">
                             <Label htmlFor="mart-address" className="w-24 text-right">주소</Label>
-                            <Input id="mart-address" defaultValue={mart.address} className="max-w-sm"/>
+                            <Input id="mart-address" value={martAddress} onChange={(e) => setMartAddress(e.target.value)} className="max-w-sm"/>
                         </div>
                          <div className="flex items-center space-x-4">
                             <Label htmlFor="mart-phone" className="w-24 text-right">전화번호</Label>
-                            <Input id="mart-phone" defaultValue={mart.phone} className="max-w-sm"/>
+                            <Input id="mart-phone" value={martPhone} onChange={(e) => setMartPhone(e.target.value)} className="max-w-sm"/>
                         </div>
                         <div className="flex items-center space-x-4">
                             <Label htmlFor="mart-hours" className="w-24 text-right">영업시간</Label>
-                            <Input id="mart-hours" defaultValue={mart.hours} className="max-w-sm"/>
+                            <Input id="mart-hours" value={martHours} onChange={(e) => setMartHours(e.target.value)} className="max-w-sm"/>
                         </div>
                         <div className="flex justify-end">
-                            <Button>정보 업데이트</Button>
+                            <Button onClick={handleUpdate}>정보 업데이트</Button>
                         </div>
                     </CardContent>
                 </Card>
