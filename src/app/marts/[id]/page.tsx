@@ -57,7 +57,7 @@ function DayContentWithCount({ date, products }: { date: Date; products: Product
 
 
 export default function MartPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+  const id = params.id;
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const { isFavorite, toggleFavorite } = useFavorites();
 
