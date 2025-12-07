@@ -10,10 +10,9 @@ import { marts, adminAccounts } from '@/lib/data';
 import type { Mart as MartType } from '@/lib/types';
 import { useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardPage() {
-    const { user, isUserLoading } = useUser();
+    const { user } = useUser();
     const { toast } = useToast();
 
     const [mart, setMart] = useState<MartType | null>(null);
@@ -23,33 +22,25 @@ export default function DashboardPage() {
     const [martHours, setMartHours] = useState('');
 
     useEffect(() => {
-        // Find the initial mart data for the default admin user for display purposes
-        const initialAdmin = adminAccounts.find(acc => acc.email === 'hmook2@naver.com');
-        if (initialAdmin) {
-            const initialMart = marts.find(m => m.name === initialAdmin.martName);
-            if (initialMart) {
-                 setMart(initialMart);
-                 setMartName(initialMart.name);
-                 setMartAddress(initialMart.address);
-                 setMartPhone(initialMart.phone);
-                 setMartHours(initialMart.hours);
-            }
-        }
-    }, []);
-    
-    useEffect(() => {
+        // Default to the main admin's mart for display purposes
+        let currentMart = marts.find(m => m.name === '오산축산물도매센터');
+
         if (user && user.email) {
             const adminAccount = adminAccounts.find(acc => acc.email === user.email);
             if (adminAccount) {
                 const userMart = marts.find(m => m.name === adminAccount.martName);
                 if (userMart) {
-                    setMart(userMart);
-                    setMartName(userMart.name);
-                    setMartAddress(userMart.address);
-                    setMartPhone(userMart.phone);
-                    setMartHours(userMart.hours);
+                    currentMart = userMart;
                 }
             }
+        }
+        
+        if (currentMart) {
+             setMart(currentMart);
+             setMartName(currentMart.name);
+             setMartAddress(currentMart.address);
+             setMartPhone(currentMart.phone);
+             setMartHours(currentMart.hours);
         }
     }, [user]);
 
@@ -61,45 +52,6 @@ export default function DashboardPage() {
         });
     };
     
-    if (isUserLoading || !mart) {
-        return (
-            <div className="p-4 md:p-8">
-                 <h1 className="text-3xl font-bold mb-8 font-headline">대시보드</h1>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>마트 정보 관리</CardTitle>
-                        <CardDescription>마트의 기본 정보를 수정할 수 있습니다.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        <div className="flex items-center space-x-4">
-                            <Label className="w-24 text-right">대표자 인증</Label>
-                            <Skeleton className="h-6 w-24" />
-                        </div>
-                        <div className="flex items-center space-x-4">
-                            <Label htmlFor="mart-name" className="w-24 text-right">마트 이름</Label>
-                            <Skeleton className="h-10 w-full max-w-sm" />
-                        </div>
-                        <div className="flex items-center space-x-4">
-                            <Label htmlFor="mart-address" className="w-24 text-right">주소</Label>
-                            <Skeleton className="h-10 w-full max-w-sm" />
-                        </div>
-                         <div className="flex items-center space-x-4">
-                            <Label htmlFor="mart-phone" className="w-24 text-right">전화번호</Label>
-                            <Skeleton className="h-10 w-full max-w-sm" />
-                        </div>
-                        <div className="flex items-center space-x-4">
-                            <Label htmlFor="mart-hours" className="w-24 text-right">영업시간</Label>
-                            <Skeleton className="h-10 w-full max-w-sm" />
-                        </div>
-                         <div className="flex justify-end">
-                            <Skeleton className="h-10 w-32" />
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-        )
-    }
-
     return (
         <div className="p-4 md:p-8">
             <h1 className="text-3xl font-bold mb-8 font-headline">대시보드</h1>
