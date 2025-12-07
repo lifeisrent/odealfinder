@@ -16,33 +16,71 @@ import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 import Link from 'next/link';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { adminAccounts } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from '@/components/ui/dialog';
+import { useAuth } from '@/firebase';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
+  
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isSignUpOpen, setIsSignUpOpen] = useState(false);
+  const [newEmail, setNewEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [martName, setMartName] = useState('');
 
-  const handleAdminLogin = (e: React.FormEvent) => {
+  const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const account = adminAccounts.find(
-      (acc) => acc.email === email && acc.password === password
-    );
-
-    if (account) {
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: '로그인 성공',
-        description: `${account.martName}님, 환영합니다!`,
+        description: `${userCredential.user.email}님, 환영합니다!`,
       });
       router.push('/admin/dashboard');
-    } else {
+    } catch (error: any) {
       toast({
         variant: 'destructive',
         title: '로그인 실패',
         description: '아이디 또는 비밀번호가 올바르지 않습니다.',
       });
+      console.error(error);
+    }
+  };
+  
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, newEmail, newPassword);
+      // You might want to save martName to Firestore here.
+      toast({
+        title: '회원가입 성공',
+        description: '로그인 페이지로 이동합니다. 로그인해주세요.',
+      });
+      setIsSignUpOpen(false);
+      setNewEmail('');
+      setNewPassword('');
+      setMartName('');
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: '회원가입 실패',
+        description: error.message,
+      });
+      console.error(error);
     }
   };
 
@@ -55,7 +93,7 @@ export default function LoginPage() {
             <span className="text-2xl font-bold font-headline">O-Deal Finder</span>
           </Link>
         </div>
-        <Tabs defaultValue="user-login">
+        <Tabs defaultValue="admin-login">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="user-login">일반 회원</TabsTrigger>
             <TabsTrigger value="admin-login">사장님</TabsTrigger>
@@ -130,12 +168,43 @@ export default function LoginPage() {
                   <Button type="submit" className="w-full">
                     로그인
                   </Button>
-                  <p className="text-xs text-center text-muted-foreground">
-                    계정이 없으신가요?{' '}
-                    <Link href="#" className="underline text-primary">
-                      업체 등록하기
-                    </Link>
-                  </p>
+                  <Dialog open={isSignUpOpen} onOpenChange={setIsSignUpOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="link" className="text-xs text-center text-muted-foreground">
+                        계정이 없으신가요? 업체 등록하기
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                      <form onSubmit={handleSignUp}>
+                        <DialogHeader>
+                          <DialogTitle>사장님 회원가입</DialogTitle>
+                          <DialogDescription>
+                            마트 정보를 입력하여 계정을 생성하세요.
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="grid gap-4 py-4">
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="martName" className="text-right">마트 이름</Label>
+                            <Input id="martName" value={martName} onChange={(e) => setMartName(e.target.value)} className="col-span-3" required />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="new-email" className="text-right">아이디 (이메일)</Label>
+                            <Input id="new-email" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className="col-span-3" required />
+                          </div>
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="new-password" className="text-right">비밀번호</Label>
+                            <Input id="new-password" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="col-span-3" required />
+                          </div>
+                        </div>
+                        <DialogFooter>
+                          <DialogClose asChild>
+                            <Button type="button" variant="secondary">취소</Button>
+                          </DialogClose>
+                          <Button type="submit">회원가입</Button>
+                        </DialogFooter>
+                      </form>
+                    </DialogContent>
+                  </Dialog>
                 </CardFooter>
               </form>
             </Card>

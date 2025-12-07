@@ -1,3 +1,5 @@
+'use client';
+
 import {
   SidebarProvider,
   Sidebar,
@@ -13,14 +15,40 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Separator } from '@/components/ui/separator';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { signOut, getAuth } from 'firebase/auth';
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // Check if it's the login page
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+  const auth = getAuth();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/admin/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push('/admin/login');
+    } catch (error) {
+      console.error('Logout failed', error);
+    }
+  };
+  
+  if (isUserLoading || !user) {
+    // You can show a loading spinner here
+    return <div>Loading...</div>;
+  }
+  
   // This is a simple way, a more robust way would involve route groups.
   const isLoginPage = (children as any)?.type.name === 'LoginPage';
 
@@ -85,17 +113,15 @@ export default function AdminLayout({
         <SidebarFooter className="p-4 border-t">
           <div className="flex items-center gap-3">
              <Avatar>
-                <AvatarImage src="https://picsum.photos/seed/avatar/100/100" data-ai-hint="person face" />
-                <AvatarFallback>사장</AvatarFallback>
+                <AvatarImage src={user.photoURL || "https://picsum.photos/seed/avatar/100/100"} data-ai-hint="person face" />
+                <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="flex-grow">
-                <p className="font-semibold text-sm">오산축산물</p>
+                <p className="font-semibold text-sm truncate">{user.email}</p>
                 <p className="text-xs text-muted-foreground">사장님</p>
             </div>
-            <Button variant="ghost" size="icon" asChild>
-                <Link href="/admin/login">
-                    <Icons.Logout className="w-4 h-4"/>
-                </Link>
+            <Button variant="ghost" size="icon" onClick={handleLogout}>
+                <Icons.Logout className="w-4 h-4"/>
             </Button>
           </div>
         </SidebarFooter>

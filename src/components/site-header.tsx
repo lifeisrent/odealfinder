@@ -5,11 +5,19 @@ import { usePathname } from 'next/navigation';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useUser } from '@/firebase';
 
 export function SiteHeader() {
   const pathname = usePathname();
-  // The user is logged in if they are in the admin section, but not on the login page itself.
-  const isLoggedIn = pathname.startsWith('/admin') && pathname !== '/admin/login';
+  const { user, isUserLoading } = useUser();
+  
+  // The user is logged in if they have a user object and are not on the login page.
+  const isLoggedIn = !isUserLoading && user && pathname !== '/admin/login';
+
+  // Don't render header on login page
+  if (pathname === '/admin/login') {
+    return null;
+  }
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
