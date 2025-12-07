@@ -28,7 +28,7 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import { useAuth } from '@/firebase';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -97,6 +97,30 @@ export default function LoginPage() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    if (!auth) {
+        toast({ variant: "destructive", title: "오류", description: "인증 서비스를 초기화할 수 없습니다." });
+        return;
+    }
+    const provider = new GoogleAuthProvider();
+    try {
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        toast({
+            title: "로그인 성공",
+            description: `${user.displayName}님, 환영합니다!`,
+        });
+        router.push('/');
+    } catch (error: any) {
+        toast({
+            variant: "destructive",
+            title: "Google 로그인 실패",
+            description: "다시 시도해주세요.",
+        });
+        console.error("Google Sign-In Error: ", error);
+    }
+  };
+
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
       <div className="w-full max-w-md p-4">
@@ -120,7 +144,7 @@ export default function LoginPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <Button className="w-full" variant="outline">
+                <Button className="w-full" variant="outline" onClick={handleGoogleLogin}>
                   <Icons.Google className="mr-2 h-4 w-4" />
                   Google로 로그인
                 </Button>
