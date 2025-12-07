@@ -45,7 +45,7 @@ export function SiteHeader() {
             <Button asChild variant="outline">
               <Link href="/admin/login">
                 <Icons.LogIn className="mr-2 h-4 w-4" />
-                사장님 로그인
+                로그인
               </Link>
             </Button>
           </nav>
