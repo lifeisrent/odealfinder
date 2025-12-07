@@ -8,7 +8,7 @@ import { useUser } from '@/firebase';
 export function SiteHeader() {
   const { user, isUserLoading } = useUser();
 
-  const isMartOwner = user?.email?.includes('@example.com');
+  const isMartOwner = user?.email === 'hmook2@naver.com';
   const mypageHref = isMartOwner ? '/admin/dashboard' : '/mypage';
   const mypageText = isMartOwner ? '사장님페이지' : '마이페이지';
 

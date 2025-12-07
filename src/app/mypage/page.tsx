@@ -15,20 +15,32 @@ import { marts as allMarts } from '@/lib/data';
 import type { Mart } from '@/lib/types';
 import { useFavorites } from '@/hooks/use-favorites';
 import { cn } from '@/lib/utils';
-import { MapPin, Tag, Utensils } from 'lucide-react';
-import { useUser } from '@/firebase';
+import { MapPin, Tag, Utensils, LogOut } from 'lucide-react';
+import { useUser, useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
+import { signOut } from 'firebase/auth';
 
 export default function MyPage() {
   const { isFavorite, toggleFavorite } = useFavorites();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const auth = useAuth();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/admin/login');
     }
   }, [user, isUserLoading, router]);
+
+  const handleLogout = async () => {
+    if (!auth) return;
+    try {
+      await signOut(auth);
+      router.push('/');
+    } catch (error) {
+      console.error('Logout failed', error);
+    }
+  };
 
   const favoritedMartsList = useMemo(() => {
     return allMarts
@@ -46,20 +58,16 @@ export default function MyPage() {
 
   // A simple check to differentiate between a normal user and a mart owner
   // In a real app, this would be based on roles or custom claims
-  const isMartOwner = user.email && user.email.includes('@example.com');
+  const isMartOwner = user.email === 'hmook2@naver.com';
 
   if (isMartOwner) {
-      // For mart owners, show the admin dashboard link.
-      // Or you can redirect them directly: router.push('/admin/dashboard');
-      return (
-        <div className="container mx-auto px-4 py-8 text-center">
-            <h1 className="text-2xl font-bold mb-4">사장님 페이지</h1>
-            <p className="mb-8">사장님 관리자 페이지로 이동하여 마트를 관리하세요.</p>
-            <Button asChild>
-                <Link href="/admin/dashboard">관리자 대시보드로 이동</Link>
-            </Button>
-        </div>
-      )
+    // For mart owners, redirect to the admin dashboard.
+    router.push('/admin/dashboard');
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <p>사장님 페이지로 이동중...</p>
+      </div>
+    );
   }
 
   return (
@@ -132,6 +140,12 @@ export default function MyPage() {
             </CardContent>
           </Card>
         )}
+      </div>
+      <div className="mt-12 text-center">
+          <Button variant="outline" onClick={handleLogout}>
+              <LogOut className="mr-2 h-4 w-4" />
+              로그아웃
+          </Button>
       </div>
     </div>
   );

@@ -54,7 +54,12 @@ export default function LoginPage() {
         title: '로그인 성공',
         description: `${userCredential.user.email}님, 환영합니다!`,
       });
-      router.push('/');
+      // Admin users are identified by a specific email in this example
+      if (userCredential.user.email === 'hmook2@naver.com') {
+        router.push('/admin/dashboard');
+      } else {
+        router.push('/mypage');
+      }
     } catch (error: any) {
       toast({
         variant: 'destructive',

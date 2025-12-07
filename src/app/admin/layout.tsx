@@ -110,7 +110,7 @@ export default function AdminLayout({
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="p-4 border-t">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 mb-4">
              <Avatar>
                 <AvatarImage src={user.photoURL || "https://picsum.photos/seed/avatar/100/100"} data-ai-hint="person face" />
                 <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
@@ -119,10 +119,11 @@ export default function AdminLayout({
                 <p className="font-semibold text-sm truncate">{user.email}</p>
                 <p className="text-xs text-muted-foreground">사장님</p>
             </div>
-            <Button variant="ghost" size="icon" onClick={handleLogout}>
-                <Icons.Logout className="w-4 h-4"/>
-            </Button>
           </div>
+          <Button variant="outline" size="sm" className="w-full" onClick={handleLogout}>
+              <Icons.Logout className="mr-2 h-4 w-4"/>
+              로그아웃
+          </Button>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="bg-muted/40">{children}</SidebarInset>
