@@ -56,9 +56,17 @@ export default function ProductsPage() {
   const handleSave = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
+    const categoryValue = formData.get('category') as string;
+    const validCategories: Product['category'][] = ['채소', '육류', '유제품', '과자'];
+
+    // Ensure the category is a valid one before casting
+    const category: Product['category'] = validCategories.includes(categoryValue as any) 
+      ? categoryValue as Product['category'] 
+      : '채소'; // Default to a valid category if something goes wrong
+
     const newProductData = {
         name: formData.get('name') as string,
-        category: formData.get('category') as Product['category'],
+        category: category,
         originalPrice: Number(formData.get('originalPrice')),
         salePrice: Number(formData.get('salePrice')),
         startDate: formData.get('startDate') as string,
@@ -67,7 +75,7 @@ export default function ProductsPage() {
     
     if (selectedProduct) {
         // Update existing product
-        setProductList(productList.map(p => p.id === selectedProduct.id ? {...p, ...newProductData} : p));
+        setProductList(productList.map(p => p.id === selectedProduct.id ? {...p, ...newProductData} as Product : p));
     } else {
         // Add new product
         const newProduct: Product = {
