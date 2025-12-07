@@ -57,13 +57,13 @@ function DayContentWithCount({ date, products }: { date: Date; products: Product
 
 
 export default function MartPage({ params }: { params: { id: string } }) {
-  const id = params;
+  const martId = params.id;
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const { isFavorite, toggleFavorite } = useFavorites();
 
-  const mart = marts.find((m) => m.id === id.id);
-  const martProducts = allProducts.filter((p) => p.martId === id.id);
-  const martComments = comments.filter((c) => c.martId === id.id);
+  const mart = marts.find((m) => m.id === martId);
+  const martProducts = allProducts.filter((p) => p.martId === martId);
+  const martComments = comments.filter((c) => c.martId === martId);
 
   if (!mart) {
     notFound();
