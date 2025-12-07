@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -73,6 +74,16 @@ export default function MyPage() {
           즐겨찾기 한 마트 목록입니다.
         </p>
       </header>
+
+      <Card className="mb-8">
+        <CardHeader>
+            <CardTitle>내 정보</CardTitle>
+        </CardHeader>
+        <CardContent>
+            <p><span className="font-semibold">이메일:</span> {user.email}</p>
+            <p><span className="font-semibold">고유 ID:</span> <span className="text-xs font-mono">{user.uid}</span></p>
+        </CardContent>
+      </Card>
 
       <div>
         <h2 className="text-2xl font-bold mb-6 font-headline flex items-center">
