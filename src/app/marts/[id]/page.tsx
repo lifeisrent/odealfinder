@@ -25,6 +25,7 @@ import { useState, useMemo } from 'react';
 import { format, parseISO, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
 import { useFavorites } from '@/hooks/use-favorites';
 import { cn } from '@/lib/utils';
+import { useUser } from '@/firebase';
 
 function getProductImage(product: Product) {
   const image = PlaceHolderImages.find((img) => img.id === product.image);
@@ -60,6 +61,7 @@ export default function MartPage({ params }: { params: { id: string } }) {
   const martId = params.id;
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { user } = useUser();
 
   const mart = marts.find((m) => m.id === martId);
   const martProducts = allProducts.filter((p) => p.martId === martId);
@@ -121,13 +123,15 @@ export default function MartPage({ params }: { params: { id: string } }) {
                 <span>{mart.hours}</span>
               </div>
               <Separator />
-              <Button 
-                className="w-full"
-                variant={isCurrentMartFavorite ? 'default' : 'secondary'}
-                onClick={() => toggleFavorite(mart.id)}>
-                <Icons.Star className={cn("mr-2 h-4 w-4", isCurrentMartFavorite && "fill-amber-400 text-amber-500")} />
-                {isCurrentMartFavorite ? '즐겨찾기 완료' : '즐겨찾기 추가'}
-              </Button>
+              {user && (
+                <Button 
+                  className="w-full"
+                  variant={isCurrentMartFavorite ? 'default' : 'secondary'}
+                  onClick={() => toggleFavorite(mart.id)}>
+                  <Icons.Star className={cn("mr-2 h-4 w-4", isCurrentMartFavorite && "fill-amber-400 text-amber-500")} />
+                  {isCurrentMartFavorite ? '즐겨찾기 완료' : '즐겨찾기 추가'}
+                </Button>
+              )}
             </CardContent>
           </Card>
         </div>
