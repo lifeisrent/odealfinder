@@ -17,7 +17,7 @@ export function SiteHeader() {
   const isLoggedIn = !isUserLoading && user;
 
   // Don't render header on login page, unless user is not loaded yet
-  if (isLoginPage && !isUserLoading) {
+  if (isLoginPage) {
     return null;
   }
 
@@ -41,6 +41,17 @@ export function SiteHeader() {
             홈
           </Link>
           <Link
+            href="/mypage"
+            className={cn(
+              'transition-colors hover:text-foreground/80',
+              pathname === '/mypage'
+                ? 'text-foreground'
+                : 'text-foreground/60'
+            )}
+          >
+            마이페이지
+          </Link>
+          <Link
             href="/ai-insights"
             className={cn(
               'transition-colors hover:text-foreground/80',
@@ -60,7 +71,7 @@ export function SiteHeader() {
                <Button asChild>
                 <Link href="/admin/dashboard">
                   <Icons.User className="mr-2 h-4 w-4" />
-                  마이페이지
+                  사장님 페이지
                 </Link>
               </Button>
             ) : (
