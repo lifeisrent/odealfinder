@@ -26,11 +26,18 @@ export default function MyPage() {
   const router = useRouter();
   const auth = useAuth();
 
+  const isMartOwner = user?.email === 'hmook2@naver.com';
+
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/admin/login');
+    if (!isUserLoading) {
+      if (!user) {
+        router.push('/admin/login');
+      } else if (isMartOwner) {
+        router.push('/admin/dashboard');
+      }
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, isMartOwner, router]);
+
 
   const handleLogout = async () => {
     if (!auth) return;
@@ -48,24 +55,10 @@ export default function MyPage() {
       .map((mart) => ({ ...mart, isFavorite: true }));
   }, [isFavorite]);
 
-  if (isUserLoading || !user) {
+  if (isUserLoading || !user || isMartOwner) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <p>Loading...</p>
-      </div>
-    );
-  }
-
-  // A simple check to differentiate between a normal user and a mart owner
-  // In a real app, this would be based on roles or custom claims
-  const isMartOwner = user.email === 'hmook2@naver.com';
-
-  if (isMartOwner) {
-    // For mart owners, redirect to the admin dashboard.
-    router.push('/admin/dashboard');
-    return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <p>사장님 페이지로 이동중...</p>
       </div>
     );
   }
