@@ -45,6 +45,10 @@ export default function LoginPage() {
                              <Icons.Naver className="mr-2 h-4 w-4" />
                             네이버로 로그인
                         </Button>
+                        <Button className="w-full" variant="outline" style={{ backgroundColor: '#FEE500', color: '#000000' }}>
+                             <Icons.Kakao className="mr-2 h-4 w-4" />
+                            카카오로 로그인
+                        </Button>
                     </CardContent>
                     <CardFooter>
                          <p className="text-xs text-center text-muted-foreground w-full">
