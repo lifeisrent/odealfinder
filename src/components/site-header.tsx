@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const isLoggedIn = pathname.startsWith('/admin');
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -42,12 +43,21 @@ export function SiteHeader() {
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-4">
           <nav className="flex items-center space-x-1">
-            <Button asChild variant="outline">
-              <Link href="/admin/login">
-                <Icons.LogIn className="mr-2 h-4 w-4" />
-                로그인
-              </Link>
-            </Button>
+            {isLoggedIn ? (
+               <Button asChild>
+                <Link href="/admin/dashboard">
+                  <Icons.User className="mr-2 h-4 w-4" />
+                  마이페이지
+                </Link>
+              </Button>
+            ) : (
+              <Button asChild variant="outline">
+                <Link href="/admin/login">
+                  <Icons.LogIn className="mr-2 h-4 w-4" />
+                  로그인
+                </Link>
+              </Button>
+            )}
           </nav>
         </div>
       </div>
