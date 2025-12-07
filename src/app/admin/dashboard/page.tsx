@@ -25,10 +25,8 @@ export default function DashboardPage() {
 
     useEffect(() => {
         if (user && user.email) {
-            // Find the admin account corresponding to the logged-in user
             const adminAccount = adminAccounts.find(acc => acc.email === user.email);
             if (adminAccount) {
-                // Find the mart associated with that admin account
                 const userMart = marts.find(m => m.name === adminAccount.martName);
                 if (userMart) {
                     setMart(userMart);
@@ -42,8 +40,6 @@ export default function DashboardPage() {
     }, [user]);
 
     const handleUpdate = () => {
-        // In a real application, you would send this data to your backend/database.
-        // Here, we'll just show a toast notification as a confirmation.
         console.log('Updated Mart Info:', { martName, martAddress, martPhone, martHours });
         toast({
             title: '정보 업데이트 완료',
@@ -61,12 +57,26 @@ export default function DashboardPage() {
                         <CardDescription><Skeleton className="h-4 w-64 mt-2" /></CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
-                        {[...Array(5)].map((_, i) => (
-                             <div key={i} className="flex items-center space-x-4">
-                                <Skeleton className="h-6 w-24" />
-                                <Skeleton className="h-10 w-full max-w-sm" />
-                            </div>
-                        ))}
+                        <div className="flex items-center space-x-4">
+                            <Label className="w-24 text-right">대표자 인증</Label>
+                            <Skeleton className="h-6 w-24" />
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <Label htmlFor="mart-name" className="w-24 text-right">마트 이름</Label>
+                            <Skeleton className="h-10 w-full max-w-sm" />
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <Label htmlFor="mart-address" className="w-24 text-right">주소</Label>
+                            <Skeleton className="h-10 w-full max-w-sm" />
+                        </div>
+                         <div className="flex items-center space-x-4">
+                            <Label htmlFor="mart-phone" className="w-24 text-right">전화번호</Label>
+                            <Skeleton className="h-10 w-full max-w-sm" />
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <Label htmlFor="mart-hours" className="w-24 text-right">영업시간</Label>
+                            <Skeleton className="h-10 w-full max-w-sm" />
+                        </div>
                          <div className="flex justify-end">
                             <Skeleton className="h-10 w-32" />
                         </div>
