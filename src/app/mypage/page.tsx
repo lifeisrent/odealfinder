@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -16,15 +16,33 @@ import type { Mart } from '@/lib/types';
 import { useFavorites } from '@/hooks/use-favorites';
 import { cn } from '@/lib/utils';
 import { MapPin, Tag, Utensils } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
 export default function MyPage() {
   const { favoriteMarts, isFavorite, toggleFavorite } = useFavorites();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/admin/login');
+    }
+  }, [user, isUserLoading, router]);
 
   const favoritedMartsList = useMemo(() => {
     return allMarts
       .filter((mart) => isFavorite(mart.id))
       .map((mart) => ({ ...mart, isFavorite: true }));
-  }, [isFavorite, allMarts]);
+  }, [isFavorite]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <p>Loading...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -78,7 +96,7 @@ export default function MyPage() {
                           toggleFavorite(mart.id);
                       }}
                       >
-                      <Icons.Star className="h-6 w-6 fill-amber-400 text-amber-500" />
+                      <Icons.Star className={cn("h-6 w-6", mart.isFavorite ? "fill-amber-400 text-amber-500" : "")} />
                   </Button>
                  </div>
               </Card>
