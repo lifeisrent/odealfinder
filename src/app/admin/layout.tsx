@@ -15,10 +15,10 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useUser } from '@/firebase';
+import { useUser, useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { signOut, getAuth } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
 
 export default function AdminLayout({
   children,
@@ -27,7 +27,7 @@ export default function AdminLayout({
 }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const auth = getAuth();
+  const auth = useAuth();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -44,18 +44,19 @@ export default function AdminLayout({
     }
   };
   
-  if (isUserLoading || !user) {
-    // You can show a loading spinner here
-    return <div>Loading...</div>;
-  }
-  
-  // This is a simple way, a more robust way would involve route groups.
-  const isLoginPage = (children as any)?.type.name === 'LoginPage';
+  // This is a simple way to detect the login page.
+  // A more robust way would involve Next.js route groups `(auth)`.
+  const isLoginPage = (children as any)?.type?.name === 'LoginPage';
 
   if (isLoginPage) {
     return <>{children}</>;
   }
 
+  if (isUserLoading || !user) {
+    // Show a loading indicator while checking for user authentication
+    return <div className="flex h-screen w-full items-center justify-center">Loading...</div>;
+  }
+  
   return (
     <SidebarProvider>
       <Sidebar>
