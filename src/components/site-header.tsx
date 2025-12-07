@@ -25,12 +25,6 @@ export function SiteHeader() {
             홈
           </Link>
           <Link
-            href="/mypage"
-            className="transition-colors hover:text-foreground/80 text-foreground/60"
-          >
-            마이페이지
-          </Link>
-          <Link
             href="/ai-insights"
             className="transition-colors hover:text-foreground/80 text-foreground/60"
           >
