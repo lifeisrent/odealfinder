@@ -44,6 +44,10 @@ export default function LoginPage() {
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) {
+        toast({ variant: "destructive", title: "오류", description: "인증 서비스를 초기화할 수 없습니다." });
+        return;
+    }
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       toast({
@@ -63,6 +67,10 @@ export default function LoginPage() {
   
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) {
+        toast({ variant: "destructive", title: "오류", description: "인증 서비스를 초기화할 수 없습니다." });
+        return;
+    }
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, newEmail, newPassword);
       // You might want to save martName to Firestore here.
@@ -93,7 +101,7 @@ export default function LoginPage() {
             <span className="text-2xl font-bold font-headline">O-Deal Finder</span>
           </Link>
         </div>
-        <Tabs defaultValue="admin-login">
+        <Tabs defaultValue="admin-login" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="user-login">일반 회원</TabsTrigger>
             <TabsTrigger value="admin-login">사장님</TabsTrigger>

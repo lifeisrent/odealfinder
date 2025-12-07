@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { Icons } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useUser, useAuth } from '@/firebase';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { signOut } from 'firebase/auth';
 
@@ -27,13 +27,14 @@ export default function AdminLayout({
 }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
   const auth = useAuth();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
+    if (!isUserLoading && !user && pathname !== '/admin/login') {
       router.push('/admin/login');
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, pathname]);
 
   const handleLogout = async () => {
     if (!auth) return;
@@ -44,15 +45,11 @@ export default function AdminLayout({
       console.error('Logout failed', error);
     }
   };
-  
-  // This is a simple way to detect the login page by checking the component's name.
-  // This helps prevent a redirect loop on the login page itself.
-  const isLoginPage = (children as any)?.type?.name === 'LoginPage';
 
-  if (isLoginPage) {
+  if (pathname === '/admin/login') {
     return <>{children}</>;
   }
-
+  
   if (isUserLoading || !user) {
     // Show a loading indicator while checking for user authentication
     return <div className="flex h-screen w-full items-center justify-center">Loading...</div>;
