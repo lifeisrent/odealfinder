@@ -57,7 +57,6 @@ export default function HomePage() {
             <Input
               type="search"
               name="query"
-              defaultValue="삼겹살"
               placeholder="상품을 검색해 최저가를 찾아보세요 (예: 삼겹살)"
               className="w-full pl-10 h-12 text-base"
             />
