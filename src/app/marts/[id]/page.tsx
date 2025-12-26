@@ -23,6 +23,7 @@ import type { Product } from '@/lib/types';
 import Link from 'next/link';
 import { useState, useMemo } from 'react';
 import { format, parseISO, isWithinInterval, startOfDay, endOfDay } from 'date-fns';
+import { ko } from 'date-fns/locale';
 import { useFavorites } from '@/hooks/use-favorites';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
@@ -215,6 +216,7 @@ export default function MartPage({ params }: { params: { id: string } }) {
                         mode="single"
                         selected={selectedDate}
                         onSelect={setSelectedDate}
+                        locale={ko}
                         className="rounded-md border p-4 w-full"
                         classNames={{
                             day_cell: "h-12 w-16 text-sm",
