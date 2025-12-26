@@ -211,15 +211,17 @@ export default function MartPage({ params }: { params: { id: string } }) {
                 <CardHeader>
                   <CardTitle>할인 행사 캘린더</CardTitle>
                 </CardHeader>
-                <CardContent className="flex justify-center">
+                <CardContent className="flex justify-center p-4">
                    <Calendar
                         mode="single"
                         selected={selectedDate}
                         onSelect={setSelectedDate}
                         locale={ko}
-                        className="rounded-md border p-4 w-full"
+                        className="rounded-md border p-6 w-full"
                         classNames={{
-                            day_cell: "h-12 w-16 text-sm",
+                            head_cell: "text-muted-foreground rounded-md w-[54px] font-normal text-base",
+                            cell: "h-[54px] w-[54px] text-center text-base p-0 relative [&:has([aria-selected].day-range-end)]:rounded-r-md [&:has([aria-selected].day-outside)]:bg-accent/50 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md focus-within:relative focus-within:z-20",
+                            day: "h-[54px] w-[54px] p-0 font-normal aria-selected:opacity-100 text-base",
                             day_today: "bg-transparent border border-primary rounded-md",
                         }}
                         modifiers={{
